@@ -1,0 +1,193 @@
+/* Bolster.AI — JHQ member signup page: small server (no dependencies).
+   - Serves the landing page (built from src/content.js) and the files in /public
+   - POST /api/trial validates a signup and appends it to data/trial-signups.csv
+
+   Run:  node server.js   (PORT env var optional, default 4310)
+*/
+"use strict";
+
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { renderPage } = require("./src/render");
+
+const PORT = Number(process.env.PORT) || 4310;
+const PUBLIC_DIR = path.join(__dirname, "public");
+const DATA_DIR = path.join(__dirname, "data");
+const CSV_FILE = path.join(DATA_DIR, "trial-signups.csv");
+
+/* Keep in step with serviceTypes in src/content.js */
+const SERVICE_TYPES = ["Medical Demand", "Request for Records (RFR)", "Medical Summary"];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const CSV_COLUMNS = [
+  "submitted_at", "first_name", "last_name", "work_email", "law_firm", "phone", "service_type",
+  "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "landing_page", "referrer"
+];
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".txt": "text/plain; charset=utf-8"
+};
+
+const SECURITY_HEADERS = {
+  "Content-Security-Policy": [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' https://fonts.googleapis.com",
+    "font-src https://fonts.gstatic.com",
+    "img-src 'self' data: https://bolsterlegal.ai",
+    "connect-src 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'"
+  ].join("; "),
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin"
+};
+
+function send(res, status, headers, body) {
+  res.writeHead(status, Object.assign({}, SECURITY_HEADERS, headers));
+  res.end(body);
+}
+
+function sendJson(res, status, data) {
+  send(res, status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, JSON.stringify(data));
+}
+
+/* ---------- Page ----------
+   Built once at start from src/content.js. Restart after changing content or styles:
+   CSS and JS load with ?v=<start time>, so a restart also refreshes cached files. */
+const PAGE_HTML = renderPage(Date.now().toString(36));
+
+function servePage(req, res) {
+  send(res, 200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }, req.method === "HEAD" ? undefined : PAGE_HTML);
+}
+
+/* ---------- Static files ---------- */
+function serveStatic(req, res, pathname) {
+  let rel;
+  try {
+    rel = decodeURIComponent(pathname);
+  } catch (e) {
+    return send(res, 400, { "Content-Type": "text/plain; charset=utf-8" }, "Bad request");
+  }
+  if (rel.endsWith("/")) rel += "index.html";
+  const file = path.normalize(path.join(PUBLIC_DIR, rel));
+  if (file !== PUBLIC_DIR && !file.startsWith(PUBLIC_DIR + path.sep)) {
+    return send(res, 403, { "Content-Type": "text/plain; charset=utf-8" }, "Forbidden");
+  }
+  fs.readFile(file, (err, data) => {
+    if (err) return send(res, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Not found");
+    const type = MIME[path.extname(file).toLowerCase()] || "application/octet-stream";
+    send(res, 200, { "Content-Type": type, "Cache-Control": "no-cache" }, req.method === "HEAD" ? undefined : data);
+  });
+}
+
+/* ---------- Signups ---------- */
+function clean(value, max) {
+  return String(value == null ? "" : value).replace(/[\r\n\t]+/g, " ").trim().slice(0, max);
+}
+
+function validate(body) {
+  const lead = {
+    first_name: clean(body.first_name, 120),
+    last_name: clean(body.last_name, 120),
+    work_email: clean(body.work_email, 200),
+    law_firm: clean(body.law_firm, 160),
+    phone: clean(body.phone, 40),
+    service_type: clean(body.service_type, 60),
+    utm_source: clean(body.utm_source, 200),
+    utm_medium: clean(body.utm_medium, 200),
+    utm_campaign: clean(body.utm_campaign, 200),
+    utm_content: clean(body.utm_content, 200),
+    utm_term: clean(body.utm_term, 200),
+    landing_page: clean(body.landing_page, 500),
+    referrer: clean(body.referrer, 500)
+  };
+  const fields = {};
+  if (!lead.first_name) fields.first_name = "This field is required.";
+  if (!lead.last_name) fields.last_name = "This field is required.";
+  if (!lead.work_email) fields.work_email = "This field is required.";
+  else if (!EMAIL_RE.test(lead.work_email)) fields.work_email = "Please enter a valid email address.";
+  if (!lead.law_firm) fields.law_firm = "This field is required.";
+  if (lead.phone && lead.phone.replace(/\D/g, "").length < 7) fields.phone = "Please enter a valid phone number.";
+  if (!SERVICE_TYPES.includes(lead.service_type)) fields.service_type = "Please select an option.";
+  return { lead, fields };
+}
+
+/* CSV cell: quoted, and never starts with a character a spreadsheet would run as a formula */
+function csvCell(value) {
+  let v = String(value);
+  if (/^[=+\-@]/.test(v)) v = "'" + v;
+  return '"' + v.replace(/"/g, '""') + '"';
+}
+
+function saveLead(lead) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const row = Object.assign({ submitted_at: new Date().toISOString() }, lead);
+  const header = fs.existsSync(CSV_FILE) ? "" : CSV_COLUMNS.join(",") + "\r\n";
+  fs.appendFileSync(CSV_FILE, header + CSV_COLUMNS.map((c) => csvCell(row[c] || "")).join(",") + "\r\n", "utf8");
+}
+
+function handleTrial(req, res) {
+  const chunks = [];
+  let size = 0;
+  let tooLarge = false;
+  req.on("data", (chunk) => {
+    size += chunk.length;
+    if (size > 16 * 1024) tooLarge = true;
+    else chunks.push(chunk);
+  });
+  req.on("end", () => {
+    if (tooLarge) return sendJson(res, 413, { ok: false, error: "Request too large." });
+    let body;
+    try {
+      body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: "Invalid request." });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return sendJson(res, 400, { ok: false, error: "Invalid request." });
+    }
+    /* Honeypot: bots see success, nothing is stored */
+    if (clean(body.company_website, 200)) return sendJson(res, 200, { ok: true });
+
+    const { lead, fields } = validate(body);
+    if (Object.keys(fields).length) {
+      return sendJson(res, 422, { ok: false, error: "Please complete the highlighted fields.", fields });
+    }
+    try {
+      saveLead(lead);
+    } catch (err) {
+      console.error("Could not save signup:", err.message);
+      return sendJson(res, 500, { ok: false, error: "Something went wrong sending your request. Please try again." });
+    }
+    sendJson(res, 200, { ok: true });
+  });
+  req.on("error", () => sendJson(res, 400, { ok: false, error: "Invalid request." }));
+}
+
+/* ---------- Server ---------- */
+const server = http.createServer((req, res) => {
+  const pathname = (req.url || "/").split("?")[0];
+  if (pathname === "/api/trial") {
+    if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method not allowed." });
+    return handleTrial(req, res);
+  }
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return send(res, 405, { "Content-Type": "text/plain; charset=utf-8" }, "Method not allowed");
+  }
+  if (pathname === "/" || pathname === "/index.html") return servePage(req, res);
+  serveStatic(req, res, pathname);
+});
+
+server.listen(PORT, () => {
+  console.log("Bolster.AI JHQ signup page: http://localhost:" + PORT);
+});

@@ -1,0 +1,7 @@
+# Signups saved by the form (personal data): never commit
+data/
+
+node_modules/
+
+# Local tool settings
+.claude/

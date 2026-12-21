@@ -1,0 +1,154 @@
+/* Bolster.AI — JHQ member signup page: "Create Your Account" form
+   - Captures UTM / referrer data into hidden fields
+   - Validates in the browser (the server checks again)
+   - Submits to the form's action and shows the thank-you card
+*/
+(function () {
+  "use strict";
+
+  var form = document.getElementById("trial-form");
+  if (!form) return;
+
+  var success = document.getElementById("form-success");
+  var statusEl = form.querySelector(".form-status");
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var submitLabel = submitBtn.getAttribute("data-label") || submitBtn.textContent;
+  var params = new URLSearchParams(window.location.search);
+
+  /* ---------- Campaign tracking ---------- */
+  ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (key) {
+    var input = form.elements[key];
+    if (input && params.get(key)) input.value = params.get(key);
+  });
+  form.elements.landing_page.value = window.location.origin + window.location.pathname;
+  form.elements.referrer.value = document.referrer || "";
+
+  /* ---------- Service Type description (shown only once the team supplies the text) ---------- */
+  var service = form.elements.service_type;
+  var hint = document.getElementById("service-hint");
+  function showServiceHint() {
+    var option = service.options[service.selectedIndex];
+    var text = (option && option.getAttribute("data-description")) || "";
+    hint.textContent = text;
+    hint.hidden = !text;
+  }
+  service.addEventListener("change", showServiceHint);
+  showServiceHint();
+
+  /* ---------- Validation ---------- */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function messageFor(input) {
+    var v = input.value.trim();
+    if (!v) {
+      if (!input.required) return "";
+      return input.tagName === "SELECT" ? "Please select an option." : "This field is required.";
+    }
+    if (input.type === "email" && !EMAIL_RE.test(v)) return "Please enter a valid email address.";
+    if (input.type === "tel" && v.replace(/\D/g, "").length < 7) return "Please enter a valid phone number.";
+    return "";
+  }
+
+  function setFieldError(input, msg) {
+    var field = input.closest(".field");
+    var errorEl = field && field.querySelector(".field-error");
+    if (field) field.classList.toggle("has-error", !!msg);
+    if (errorEl) errorEl.textContent = msg || "";
+    input.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+
+  function validateField(input) {
+    var msg = messageFor(input);
+    setFieldError(input, msg);
+    return !msg;
+  }
+
+  /* every visible field is checked; Phone Number is optional but must be valid when filled in */
+  var checked = Array.prototype.slice.call(form.querySelectorAll(".field input, .field select"));
+  checked.forEach(function (input) {
+    input.addEventListener("blur", function () {
+      if (input.value || input.closest(".field").classList.contains("has-error")) validateField(input);
+    });
+    input.addEventListener("change", function () {
+      if (input.closest(".field").classList.contains("has-error")) validateField(input);
+    });
+  });
+
+  /* ---------- Submission ---------- */
+  function payload() {
+    var data = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (el.name && !el.disabled) data[el.name] = el.value;
+    });
+    return data;
+  }
+
+  function setStatus(text, isError) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle("is-error", !!isError);
+  }
+
+  function showSuccess() {
+    form.hidden = true;
+    success.hidden = false;
+    success.classList.add("is-playing");
+    success.focus();
+  }
+
+  function setBusy(busy) {
+    submitBtn.disabled = busy;
+    submitBtn.setAttribute("aria-busy", busy ? "true" : "false");
+    submitBtn.textContent = busy ? "Sending…" : submitLabel;
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    setStatus("");
+
+    var firstInvalid = null;
+    checked.forEach(function (input) {
+      if (!validateField(input) && !firstInvalid) firstInvalid = input;
+    });
+    if (firstInvalid) {
+      setStatus("Please complete the highlighted fields.", true);
+      firstInvalid.focus();
+      return;
+    }
+
+    setBusy(true);
+    fetch(form.getAttribute("action"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload())
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          return { status: res.status, body: body };
+        });
+      })
+      .then(function (r) {
+        if (r.status >= 200 && r.status < 300 && r.body.ok) {
+          showSuccess();
+          return;
+        }
+        if (r.body && r.body.fields) {
+          var first = null;
+          Object.keys(r.body.fields).forEach(function (name) {
+            var input = form.elements[name];
+            if (input && input.nodeType === 1) {
+              setFieldError(input, r.body.fields[name]);
+              if (!first) first = input;
+            }
+          });
+          if (first) first.focus();
+        }
+        setStatus((r.body && r.body.error) || "Something went wrong sending your request. Please try again.", true);
+      })
+      .catch(function () {
+        setStatus("We couldn't send your request. Please check your connection and try again.", true);
+      })
+      .then(function () {
+        setBusy(false);
+      });
+  });
+})();
