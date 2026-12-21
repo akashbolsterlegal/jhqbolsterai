@@ -227,7 +227,7 @@ function footer() {
         <ul class="footer-contact">
           <li><span class="footer-k">${esc(f.locationLabel)}</span>${esc(f.location)}</li>
           <li><span class="footer-k">${esc(f.phoneLabel)}</span><a href="${esc(f.phoneHref)}">${esc(f.phone)}</a></li>
-          <li><span class="footer-k">${esc(f.emailLabel)}</span><a href="mailto:${esc(f.email)}">${esc(f.email)}</a></li>
+          <li><span class="footer-k">${esc(f.emailLabel)}</span>${f.emails.map((e) => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join("")}</li>
         </ul>
       </div>
     </div>

@@ -436,7 +436,8 @@ em {
 .footer-contact li + li { margin-top: 14px; }
 .footer-contact li { color: var(--ink-soft); }
 .footer-k { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--ink-mute); }
-.footer-contact a { font-weight: 600; text-decoration: none; color: var(--ink); overflow-wrap: anywhere; }
+.footer-contact a { display: block; width: fit-content; max-width: 100%; font-weight: 600; text-decoration: none; color: var(--ink); overflow-wrap: anywhere; }
+.footer-contact a + a { margin-top: 4px; }
 .footer-links a:hover, .footer-contact a:hover { color: var(--burgundy-900); }
 .footer-bottom {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 32px;

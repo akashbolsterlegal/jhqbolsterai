@@ -152,7 +152,8 @@ const page = {
     phone: "83174 63839",
     phoneHref: "tel:+918317463839",
     emailLabel: "Email",
-    email: "support@bolsterlegal.com",
+    /* The first address is the primary one and is shown first. */
+    emails: ["diya@bolsterlegal.com", "support@bolsterlegal.com"],
     copyright: "Bolster AI. All rights reserved."
   }
 };
