@@ -19,7 +19,8 @@ const DATA_DIR = process.env.DATA_DIR ? path.resolve(__dirname, process.env.DATA
 const CSV_FILE = path.join(DATA_DIR, "trial-signups.csv");
 
 /* Keep in step with serviceTypes in src/content.js */
-const SERVICE_TYPES = ["Request for Records (RFR)", "Medical Summary", "Medical Demand"];
+const SERVICE_TYPES = ["Records for Retrieval (RFR)", "Medical Summary", "Demands", "Other"];
+const OTHER = "Other"; /* the option that needs the "Please specify the service" box */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CSV_COLUMNS = [
   "submitted_at", "first_name", "last_name", "work_email", "law_firm", "phone", "service_type",
@@ -105,6 +106,7 @@ function validate(body) {
     law_firm: clean(body.law_firm, 160),
     phone: clean(body.phone, 40),
     service_type: clean(body.service_type, 60),
+    service_other: clean(body.service_other, 160),
     utm_source: clean(body.utm_source, 200),
     utm_medium: clean(body.utm_medium, 200),
     utm_campaign: clean(body.utm_campaign, 200),
@@ -121,6 +123,11 @@ function validate(body) {
   if (!lead.law_firm) fields.law_firm = "This field is required.";
   if (lead.phone && lead.phone.replace(/\D/g, "").length < 7) fields.phone = "Please enter a valid phone number.";
   if (!SERVICE_TYPES.includes(lead.service_type)) fields.service_type = "Please select an option.";
+  else if (lead.service_type === OTHER && !lead.service_other) fields.service_other = "This field is required.";
+  /* "Other" is saved with what the visitor typed, e.g. "Other: Deposition summaries",
+     so the CSV file and the Google Sheet keep the same columns. */
+  if (lead.service_type === OTHER && lead.service_other) lead.service_type = OTHER + ": " + lead.service_other;
+  delete lead.service_other;
   return { lead, fields };
 }
 

@@ -119,15 +119,18 @@ const page = {
       email: { label: "Work Email" },
       lawFirm: { label: "Law Firm" },
       phone: { label: "Phone Number", optional: "(optional)" },
-      serviceType: { label: "Service Type", placeholder: "Select" }
+      serviceType: { label: "Service Type", placeholder: "Select" },
+      /* Shown only when "Other" is picked in Service Type */
+      serviceOther: { label: "Please specify the service" }
     },
-    /* Service Type dropdown: the three options. Descriptions are empty until the team
+    /* Service Type dropdown: the four options. Descriptions are empty until the team
        supplies them; once filled in, the description shows under the dropdown.
        Keep this list in step with SERVICE_TYPES in server.js. */
     serviceTypes: [
-      { value: "Request for Records (RFR)", description: "" },
+      { value: "Records for Retrieval (RFR)", description: "" },
       { value: "Medical Summary", description: "" },
-      { value: "Medical Demand", description: "" }
+      { value: "Demands", description: "" },
+      { value: "Other", description: "" }
     ],
     submit: "Start Your Trial",
     note: "Exclusively available to JHQ members.",
@@ -137,20 +140,15 @@ const page = {
   /* Footer: copied from the footer screenshot the team supplied (21 Dec 2026). */
   footer: {
     blurb: "Combining AI technology with experienced virtual paralegal support to help law firms manage everyday legal work more efficiently.",
+    /* Quick Links are the same as the top menu (page.nav): they jump to sections
+       of this page and never lead to another site. */
     quickLinksLabel: "Quick Links",
-    quickLinks: [
-      { label: "Home", href: "https://bolsterlegal.ai/" },
-      { label: "About Us", href: "https://bolsterlegal.ai/about-us/" },
-      { label: "Features", href: "https://bolsterlegal.ai/features/" },
-      { label: "Products", href: "https://bolsterlegal.ai/products/" },
-      { label: "Contact", href: "https://bolsterlegal.ai/contact/" }
-    ],
     contactLabel: "Get in Touch",
     locationLabel: "Location",
     location: "21, Wheeler Rd, Cox Town, Bengaluru, Karnataka 560005",
     phoneLabel: "Phone",
-    phone: "83174 63839",
-    phoneHref: "tel:+918317463839",
+    phone: "+15072049670",
+    phoneHref: "tel:+15072049670",
     emailLabel: "Email",
     /* The first address is the primary one and is shown first. */
     emails: ["diya@bolsterlegal.com", "support@bolsterlegal.com"],

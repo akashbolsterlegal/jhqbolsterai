@@ -33,9 +33,9 @@ The header shows at the top of the page and slides away on scroll. At 1080px and
 These are the only ones, and each was asked for by name or is needed for the form to work:
 
 - Navigation labels: Home, About
-- Form: Attorney First Name, Attorney Last Name, Phone Number (optional), Service Type, and the options Request for Records (RFR), Medical Summary, Medical Demand
+- Form: Attorney First Name, Attorney Last Name, Phone Number (optional), Service Type, and the options Records for Retrieval (RFR), Medical Summary, Demands, Other
 - "Create your account and start your trial." and the button "Start Your Trial"
-- Footer: the blurb, Quick Links, Get in Touch details and the copyright line, copied from the footer screenshot the team supplied. Quick Links open the main website's pages.
+- Footer: the blurb, Get in Touch details and the copyright line, copied from the footer screenshot the team supplied. Quick Links are the same as the top menu (Home, About, Member Benefit) and jump to this page's sections; no link on the page leads to another site.
 - Dropdown placeholder "Select", the form's error messages, and the thank-you card ("Thank you." / "Your details have been received.")
 
 ## Where things live
@@ -57,7 +57,9 @@ If the Service Type options change, update both `serviceTypes` in `src/content.j
 
 ## The form
 
-Fields: Attorney First Name, Attorney Last Name, Work Email, Law Firm, Phone Number (optional), Service Type (Request for Records (RFR), Medical Summary, Medical Demand).
+Fields: Attorney First Name, Attorney Last Name, Work Email, Law Firm, Phone Number (optional), Service Type (Records for Retrieval (RFR), Medical Summary, Demands, Other).
+
+- Picking **Other** shows a required "Please specify the service" box. The signup is saved with what was typed, for example `Other: Deposition summaries`, in the same Service type column.
 
 - Fields are checked in the browser and again on the server.
 - A hidden honeypot field catches bots: they see success, nothing is stored.
@@ -89,7 +91,6 @@ To check the script is live, open the Web app URL in a browser: it shows `{"ok":
 
 ## Open items
 
-- **RFR wording**: shown as "Request for Records (RFR)". Confirm this is the full form the team uses.
 - **Service Type descriptions**: not supplied. Add them to `serviceTypes` in `src/content.js`; the description then shows under the dropdown.
 - **Thank-you wording**: placeholder, see the list above.
 - **Work Email**: kept from the Word file's field list. It was not in the written field list.

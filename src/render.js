@@ -93,6 +93,13 @@ function formCard() {
                   </div>
                   <p class="field-hint" id="service-hint" aria-live="polite" hidden></p>
 
+                  <!-- Shown only when "Other" is picked (form.js) -->
+                  <div class="field" id="service-other-field" hidden>
+                    <label for="service-other">${esc(fl.serviceOther.label)}</label>
+                    <input id="service-other" name="service_other" type="text" maxlength="160" disabled>
+                    <span class="field-error" aria-live="polite"></span>
+                  </div>
+
                   <!-- Spam honeypot: leave empty -->
                   <div class="hp-field" aria-hidden="true">
                     <label for="company-website">Company website</label>
@@ -219,7 +226,7 @@ function footer() {
       <div>
         <p class="footer-label">${esc(f.quickLinksLabel)}</p>
         <ul class="footer-links">
-          ${f.quickLinks.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("")}
+          ${page.nav.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("")}
         </ul>
       </div>
       <div>

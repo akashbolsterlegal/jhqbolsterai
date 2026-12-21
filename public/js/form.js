@@ -32,8 +32,24 @@
     hint.textContent = text;
     hint.hidden = !text;
   }
-  service.addEventListener("change", showServiceHint);
+  /* "Other": show a text box for the service, required only while it is shown */
+  var otherField = document.getElementById("service-other-field");
+  var otherInput = form.elements.service_other;
+  function showOther(focus) {
+    var on = service.value === "Other";
+    otherField.hidden = !on;
+    otherInput.disabled = !on;
+    otherInput.required = on;
+    if (!on) setFieldError(otherInput, "");
+    if (on && focus) otherInput.focus();
+  }
+
+  service.addEventListener("change", function () {
+    showServiceHint();
+    showOther(true);
+  });
   showServiceHint();
+  showOther(false);
 
   /* ---------- Validation ---------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
