@@ -33,7 +33,7 @@ The header shows at the top of the page and slides away on scroll. At 1080px and
 These are the only ones, and each was asked for by name or is needed for the form to work:
 
 - Navigation labels: Home, About
-- Form: Attorney First Name, Attorney Last Name, Phone Number (optional), Service Type, and the options Medical Demand, Request for Records (RFR), Medical Summary
+- Form: Attorney First Name, Attorney Last Name, Phone Number (optional), Service Type, and the options Request for Records (RFR), Medical Summary, Medical Demand
 - "Create your account and start your trial." and the button "Start Your Trial"
 - Footer: the blurb, Quick Links, Get in Touch details and the copyright line, copied from the footer screenshot the team supplied. Quick Links open the main website's pages.
 - Dropdown placeholder "Select", the form's error messages, and the thank-you card ("Thank you." / "Your details have been received.")
@@ -48,6 +48,8 @@ These are the only ones, and each was asked for by name or is needed for the for
 | Menu, header, reveals | `public/js/page.js` |
 | Form validation, submit, thank-you card | `public/js/form.js` |
 | Saving signups, server-side checks | `server.js` |
+| Sending signups to the Google Sheet | `src/sheets.js`, `google-sheets/apps-script.gs` |
+| Settings (port, data folder, Google Sheet link and secret) | `.env` (copy from `.env.example`) |
 
 Accent words: wrap words in `*asterisks*` in `src/content.js` to show them in the brand gradient. In the offer label, `|` marks where the badge changes from white to red.
 
@@ -55,14 +57,35 @@ If the Service Type options change, update both `serviceTypes` in `src/content.j
 
 ## The form
 
-Fields: Attorney First Name, Attorney Last Name, Work Email, Law Firm, Phone Number (optional), Service Type (Medical Demand, Request for Records (RFR), Medical Summary).
+Fields: Attorney First Name, Attorney Last Name, Work Email, Law Firm, Phone Number (optional), Service Type (Request for Records (RFR), Medical Summary, Medical Demand).
 
 - Fields are checked in the browser and again on the server.
 - A hidden honeypot field catches bots: they see success, nothing is stored.
 - Signups are appended to `data/trial-signups.csv` (created on the first signup, not committed to git).
+- Signups are also added to a Google Sheet, once that is set up (next section).
 - UTM parameters, the page address and the referrer are saved with each signup.
 
 The form does not create an account in the Bolster.AI product. It records the request. To connect it to the real signup, change `saveLead` in `server.js`.
+
+## Google Sheets
+
+Each signup can be added as a row in a Google Sheet. The script is in `google-sheets/apps-script.gs`.
+
+1. Create a Google Sheet (any name). Leave the first tab empty: the header row is added on the first signup.
+2. In the Sheet, open **Extensions > Apps Script**. Delete the sample code, paste in the whole of `google-sheets/apps-script.gs`, and save.
+3. Open **Project Settings** (the gear icon) **> Script properties > Add script property**. Name it `SECRET` and give it a long random value of your own. Save.
+4. Click **Deploy > New deployment**. Choose type **Web app**, set **Execute as: Me** and **Who has access: Anyone**, then **Deploy**. Approve the permission prompt with your Google account.
+5. Copy the **Web app URL** (it ends in `/exec`).
+6. In the project folder, copy `.env.example` to `.env` and fill in:
+   - `GOOGLE_SHEETS_WEBHOOK_URL=` the Web app URL
+   - `GOOGLE_SHEETS_SECRET=` the same value you saved as `SECRET`
+7. Restart the server. It prints `Google Sheet: connected` when both values are set.
+
+To check the script is live, open the Web app URL in a browser: it shows `{"ok":true,...}`.
+
+- "Anyone" access is needed so the server can reach the script. The secret is what stops other people adding rows, so keep it private. `.env` is never committed to git.
+- If the Sheet cannot be reached, the visitor still sees the thank-you card, the signup is still in the CSV file, and the error is printed in the server window.
+- After changing the script, use **Deploy > Manage deployments > Edit > Version: New version** so the same URL runs the new code.
 
 ## Open items
 

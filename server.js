@@ -9,15 +9,17 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+require("./src/env").loadEnv(); /* reads .env before anything looks at process.env */
 const { renderPage } = require("./src/render");
+const sheets = require("./src/sheets");
 
 const PORT = Number(process.env.PORT) || 4310;
 const PUBLIC_DIR = path.join(__dirname, "public");
-const DATA_DIR = path.join(__dirname, "data");
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(__dirname, process.env.DATA_DIR) : path.join(__dirname, "data");
 const CSV_FILE = path.join(DATA_DIR, "trial-signups.csv");
 
 /* Keep in step with serviceTypes in src/content.js */
-const SERVICE_TYPES = ["Medical Demand", "Request for Records (RFR)", "Medical Summary"];
+const SERVICE_TYPES = ["Request for Records (RFR)", "Medical Summary", "Medical Demand"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CSV_COLUMNS = [
   "submitted_at", "first_name", "last_name", "work_email", "law_firm", "phone", "service_type",
@@ -134,6 +136,17 @@ function saveLead(lead) {
   const row = Object.assign({ submitted_at: new Date().toISOString() }, lead);
   const header = fs.existsSync(CSV_FILE) ? "" : CSV_COLUMNS.join(",") + "\r\n";
   fs.appendFileSync(CSV_FILE, header + CSV_COLUMNS.map((c) => csvCell(row[c] || "")).join(",") + "\r\n", "utf8");
+  return row;
+}
+
+/* Google Sheet (when set up). Runs after the visitor has their answer: if the Sheet
+   fails, the signup is still in the CSV file and the error is logged here. */
+function sendToSheet(row) {
+  if (!sheets.enabled()) return;
+  sheets.sendLead(CSV_COLUMNS, row).then(
+    () => console.log("Google Sheet: row added"),
+    (err) => console.error("Google Sheet: " + err.message + " | signup kept in " + path.relative(__dirname, CSV_FILE))
+  );
 }
 
 function handleTrial(req, res) {
@@ -163,13 +176,15 @@ function handleTrial(req, res) {
     if (Object.keys(fields).length) {
       return sendJson(res, 422, { ok: false, error: "Please complete the highlighted fields.", fields });
     }
+    let row;
     try {
-      saveLead(lead);
+      row = saveLead(lead);
     } catch (err) {
       console.error("Could not save signup:", err.message);
       return sendJson(res, 500, { ok: false, error: "Something went wrong sending your request. Please try again." });
     }
     sendJson(res, 200, { ok: true });
+    sendToSheet(row);
   });
   req.on("error", () => sendJson(res, 400, { ok: false, error: "Invalid request." }));
 }
@@ -190,4 +205,5 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log("Bolster.AI JHQ signup page: http://localhost:" + PORT);
+  console.log("Google Sheet: " + (sheets.enabled() ? "connected" : "not set up (signups go to the CSV file only)"));
 });

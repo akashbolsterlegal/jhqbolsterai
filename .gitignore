@@ -1,6 +1,9 @@
 # Signups saved by the form (personal data): never commit
 data/
 
+# Settings and secrets (Google Sheet link and secret): never commit
+.env
+
 node_modules/
 
 # Local tool settings

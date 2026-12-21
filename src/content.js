@@ -125,9 +125,9 @@ const page = {
        supplies them; once filled in, the description shows under the dropdown.
        Keep this list in step with SERVICE_TYPES in server.js. */
     serviceTypes: [
-      { value: "Medical Demand", description: "" },
       { value: "Request for Records (RFR)", description: "" },
-      { value: "Medical Summary", description: "" }
+      { value: "Medical Summary", description: "" },
+      { value: "Medical Demand", description: "" }
     ],
     submit: "Start Your Trial",
     note: "Exclusively available to JHQ members.",
