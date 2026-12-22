@@ -118,7 +118,8 @@ const page = {
       lastName: { label: "Attorney Last Name" },
       email: { label: "Email" },
       lawFirm: { label: "Law Firm" },
-      phone: { label: "Phone Number", optional: "(optional)" },
+      /* Not required, but the label does not say "(optional)" */
+      phone: { label: "Phone Number" },
       serviceType: { label: "Service Type", placeholder: "Select" },
       /* Shown only when "Other" is picked in Service Type */
       serviceOther: { label: "Please specify the service" }

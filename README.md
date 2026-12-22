@@ -33,7 +33,7 @@ The header shows at the top of the page and slides away on scroll. At 1080px and
 These are the only ones, and each was asked for by name or is needed for the form to work:
 
 - Navigation labels: Home, About
-- Form: Attorney First Name, Attorney Last Name, Phone Number (optional), Service Type, and the options Records for Retrieval (RFR), Medical Summary, Demands, Other
+- Form: Attorney First Name, Attorney Last Name, Phone Number (not required; the label shows no "(optional)"), Service Type, and the options Records for Retrieval (RFR), Medical Summary, Demands, Other
 - "Create your account and start your trial." and the button "Start Your Trial"
 - Footer: the blurb, Get in Touch details and the copyright line, copied from the footer screenshot the team supplied. Quick Links are the same as the top menu (Home, About, Member Benefit) and jump to this page's sections; no link on the page leads to another site.
 - Dropdown placeholder "Select", the form's error messages, and the thank-you card ("Thank you." / "Your details have been received.")
@@ -57,7 +57,7 @@ If the Service Type options change, update both `serviceTypes` in `src/content.j
 
 ## The form
 
-Fields: Attorney First Name, Attorney Last Name, Email, Law Firm, Phone Number (optional), Service Type (Records for Retrieval (RFR), Medical Summary, Demands, Other).
+Fields: Attorney First Name, Attorney Last Name, Email, Law Firm, Phone Number (not required), Service Type (Records for Retrieval (RFR), Medical Summary, Demands, Other).
 
 - Picking **Other** shows a required "Please specify the service" box. The signup is saved with what was typed, for example `Other: Deposition summaries`, in the same Service type column.
 

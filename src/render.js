@@ -77,7 +77,7 @@ function formCard() {
                       <span class="field-error" aria-live="polite"></span>
                     </div>
                     <div class="field">
-                      <label for="phone">${esc(fl.phone.label)} <span class="optional">${esc(fl.phone.optional)}</span></label>
+                      <label for="phone">${esc(fl.phone.label)}</label>
                       <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
                       <span class="field-error" aria-live="polite"></span>
                     </div>
