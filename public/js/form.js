@@ -48,20 +48,26 @@
   form.elements.landing_page.value = window.location.origin + window.location.pathname;
   form.elements.referrer.value = referrer || "none";
 
-  /* ---------- Service Type description (shown only once the team supplies the text) ---------- */
-  var service = form.elements.service_type;
-  var hint = document.getElementById("service-hint");
-  function showServiceHint() {
-    var option = service.options[service.selectedIndex];
-    var text = (option && option.getAttribute("data-description")) || "";
-    hint.textContent = text;
-    hint.hidden = !text;
+  /* ---------- Service Type checkboxes ----------
+     "All" ticks every service except "Other" (which needs its own text), and stays
+     in step when the services are ticked one by one. */
+  var serviceGroup = document.getElementById("service-type");
+  var allBox = document.getElementById("service-all");
+  var serviceBoxes = Array.prototype.slice.call(form.querySelectorAll('input[name="service_type"]'));
+  var namedBoxes = serviceBoxes.filter(function (box) { return box.value !== "Other"; });
+  var otherBox = serviceBoxes.filter(function (box) { return box.value === "Other"; })[0];
+
+  function syncAll() {
+    var count = namedBoxes.filter(function (box) { return box.checked; }).length;
+    allBox.checked = count === namedBoxes.length;
+    allBox.indeterminate = count > 0 && count < namedBoxes.length;
   }
+
   /* "Other": show a text box for the service, required only while it is shown */
   var otherField = document.getElementById("service-other-field");
   var otherInput = form.elements.service_other;
   function showOther(focus) {
-    var on = service.value === "Other";
+    var on = !!(otherBox && otherBox.checked);
     otherField.hidden = !on;
     otherInput.disabled = !on;
     otherInput.required = on;
@@ -69,11 +75,25 @@
     if (on && focus) otherInput.focus();
   }
 
-  service.addEventListener("change", function () {
-    showServiceHint();
-    showOther(true);
+  function servicesMessage() {
+    return serviceBoxes.some(function (box) { return box.checked; }) ? "" : "Please select at least one option.";
+  }
+  function validateServices() {
+    var msg = servicesMessage();
+    setFieldError(serviceGroup, msg);
+    return !msg;
+  }
+
+  allBox.addEventListener("change", function () {
+    namedBoxes.forEach(function (box) { box.checked = allBox.checked; });
+    allBox.indeterminate = false;
   });
-  showServiceHint();
+  namedBoxes.forEach(function (box) { box.addEventListener("change", syncAll); });
+  if (otherBox) otherBox.addEventListener("change", function () { showOther(true); });
+  form.addEventListener("change", function (event) {
+    if (event.target.type === "checkbox" && serviceGroup.classList.contains("has-error")) validateServices();
+  });
+  syncAll();
   showOther(false);
 
   /* ---------- Validation ---------- */
@@ -83,7 +103,7 @@
     var v = input.value.trim();
     if (!v) {
       if (!input.required) return "";
-      return input.tagName === "SELECT" ? "Please select an option." : "This field is required.";
+      return "This field is required.";
     }
     if (input.type === "email" && !EMAIL_RE.test(v)) return "Please enter a valid email address.";
     if (input.type === "tel" && v.replace(/\D/g, "").length < 7) return "Please enter a valid phone number.";
@@ -105,7 +125,7 @@
   }
 
   /* every visible field is checked; Phone Number is optional but must be valid when filled in */
-  var checked = Array.prototype.slice.call(form.querySelectorAll(".field input, .field select"));
+  var checked = Array.prototype.slice.call(form.querySelectorAll('.field input:not([type="checkbox"])'));
   checked.forEach(function (input) {
     input.addEventListener("blur", function () {
       if (input.value || input.closest(".field").classList.contains("has-error")) validateField(input);
@@ -119,8 +139,10 @@
   function payload() {
     var data = {};
     Array.prototype.forEach.call(form.elements, function (el) {
-      if (el.name && !el.disabled) data[el.name] = el.value;
+      if (el.name && !el.disabled && el.type !== "checkbox") data[el.name] = el.value;
     });
+    /* the ticked services, e.g. ["Medical Summary", "Other"] */
+    data.service_type = serviceBoxes.filter(function (box) { return box.checked; }).map(function (box) { return box.value; });
     return data;
   }
 
@@ -148,8 +170,11 @@
 
     var firstInvalid = null;
     checked.forEach(function (input) {
+      if (input === otherInput) return; /* checked after the services, in page order */
       if (!validateField(input) && !firstInvalid) firstInvalid = input;
     });
+    if (!validateServices() && !firstInvalid) firstInvalid = allBox;
+    if (!validateField(otherInput) && !firstInvalid) firstInvalid = otherInput;
     if (firstInvalid) {
       setStatus("Please complete the highlighted fields.", true);
       firstInvalid.focus();
@@ -175,13 +200,13 @@
         if (r.body && r.body.fields) {
           var first = null;
           Object.keys(r.body.fields).forEach(function (name) {
-            var input = form.elements[name];
+            var input = name === "service_type" ? serviceGroup : form.elements[name];
             if (input && input.nodeType === 1) {
               setFieldError(input, r.body.fields[name]);
               if (!first) first = input;
             }
           });
-          if (first) first.focus();
+          if (first) (first === serviceGroup ? allBox : first).focus();
         }
         setStatus((r.body && r.body.error) || "Something went wrong sending your request. Please try again.", true);
       })

@@ -126,12 +126,13 @@ const page = {
       lawFirm: { label: "Law Firm" },
       /* Not required, but the label does not say "(optional)" */
       phone: { label: "Phone Number" },
-      serviceType: { label: "Service Type", placeholder: "Select" },
+      /* Checkboxes: pick one or more. "All" ticks every service above "Other". */
+      serviceType: { label: "Service Type", all: "All" },
       /* Shown only when "Other" is picked in Service Type */
       serviceOther: { label: "Please specify the service" }
     },
-    /* Service Type dropdown: the four options. Descriptions are empty until the team
-       supplies them; once filled in, the description shows under the dropdown.
+    /* Service Type checkboxes (after "All"). Descriptions are empty until the team
+       supplies them; once filled in, the description shows under that checkbox.
        Keep this list in step with SERVICE_TYPES in server.js. */
     serviceTypes: [
       { value: "Records for Retrieval (RFR)", description: "" },
@@ -159,7 +160,9 @@ const page = {
     emailLabel: "Email",
     /* The first address is the primary one and is shown first. */
     emails: ["diya@bolsterlegal.com", "support@bolsterlegal.com"],
-    copyright: "Bolster AI. All rights reserved."
+    copyright: "Bolster AI. All rights reserved.",
+    /* the team's wording; *MILO* is set in the brand colour */
+    poweredBy: "Powered by *MILO*"
   }
 };
 

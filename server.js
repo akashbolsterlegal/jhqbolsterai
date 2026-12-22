@@ -22,6 +22,7 @@ const CSV_FILE = path.join(DATA_DIR, "trial-signups.csv");
 /* Keep in step with serviceTypes in src/content.js */
 const SERVICE_TYPES = ["Records for Retrieval (RFR)", "Medical Summary", "Demands", "Other"];
 const OTHER = "Other"; /* the option that needs the "Please specify the service" box */
+const NAMED_SERVICES = SERVICE_TYPES.filter((s) => s !== OTHER); /* what "All" stands for */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CSV_COLUMNS = [
   "submitted_at", "first_name", "last_name", "work_email", "law_firm", "phone", "service_type",
@@ -106,7 +107,8 @@ function validate(body) {
     work_email: clean(body.work_email, 200),
     law_firm: clean(body.law_firm, 160),
     phone: clean(body.phone, 40),
-    service_type: clean(body.service_type, 60),
+    /* the ticked Service Type checkboxes (a list; one value is accepted too) */
+    service_type: [].concat(body.service_type == null ? [] : body.service_type).slice(0, 10).map((s) => clean(s, 60)),
     service_other: clean(body.service_other, 160),
     utm_source: clean(body.utm_source, 200),
     utm_medium: clean(body.utm_medium, 200),
@@ -123,11 +125,17 @@ function validate(body) {
   else if (!EMAIL_RE.test(lead.work_email)) fields.work_email = "Please enter a valid email address.";
   if (!lead.law_firm) fields.law_firm = "This field is required.";
   if (lead.phone && lead.phone.replace(/\D/g, "").length < 7) fields.phone = "Please enter a valid phone number.";
-  if (!SERVICE_TYPES.includes(lead.service_type)) fields.service_type = "Please select an option.";
-  else if (lead.service_type === OTHER && !lead.service_other) fields.service_other = "This field is required.";
-  /* "Other" is saved with what the visitor typed, e.g. "Other: Deposition summaries",
-     so the CSV file and the Google Sheet keep the same columns. */
-  if (lead.service_type === OTHER && lead.service_other) lead.service_type = OTHER + ": " + lead.service_other;
+  const services = SERVICE_TYPES.filter((s) => lead.service_type.includes(s)); /* page order, no repeats */
+  const hasOther = services.includes(OTHER);
+  if (!services.length || services.length !== new Set(lead.service_type).size) {
+    fields.service_type = "Please select at least one option.";
+  } else if (hasOther && !lead.service_other) fields.service_other = "This field is required.";
+  /* Saved as one cell, e.g. "Medical Summary, Demands" or "All, Other: Deposition summaries":
+     "All" when every service is ticked, and "Other" with what the visitor typed. */
+  const named = services.filter((s) => s !== OTHER);
+  const parts = named.length === NAMED_SERVICES.length ? ["All"] : named;
+  if (hasOther) parts.push(lead.service_other ? OTHER + ": " + lead.service_other : OTHER);
+  lead.service_type = parts.join(", ");
   delete lead.service_other;
   return { lead, fields };
 }

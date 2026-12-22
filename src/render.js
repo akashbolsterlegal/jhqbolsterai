@@ -42,9 +42,16 @@ function header() {
 function formCard() {
   const f = page.form;
   const fl = f.fields;
-  const options = f.serviceTypes
-    .map((d) => `<option value="${esc(d.value)}"${d.description ? ` data-description="${esc(d.description)}"` : ""}>${esc(d.value)}</option>`)
-    .join("");
+  /* Service Type: "All" first, then one checkbox per service ("Other" last) */
+  const check = (id, name, value, label, description) => `
+                      <label class="check" for="${id}">
+                        <input id="${id}" type="checkbox"${name ? ` name="${name}"` : ""} value="${esc(value)}">
+                        <span class="check-box" aria-hidden="true"></span>
+                        <span class="check-text">${esc(label)}${description ? `<small>${esc(description)}</small>` : ""}</span>
+                      </label>`;
+  const options =
+    check("service-all", "", "All", fl.serviceType.all) +
+    f.serviceTypes.map((d, k) => check("service-" + (k + 1), "service_type", d.value, d.value, d.description)).join("");
   return `
               <div class="form-card" id="create-account">
                 <form id="trial-form" class="trial-form" action="/api/trial" method="post" novalidate>
@@ -83,15 +90,12 @@ function formCard() {
                     </div>
                   </div>
 
-                  <div class="field">
-                    <label for="service-type">${esc(fl.serviceType.label)}</label>
-                    <select id="service-type" name="service_type" required>
-                      <option value="">${esc(fl.serviceType.placeholder)}</option>
-                      ${options}
-                    </select>
+                  <fieldset class="field field-checks" id="service-type">
+                    <legend>${esc(fl.serviceType.label)}</legend>
+                    <div class="check-grid">${options}
+                    </div>
                     <span class="field-error" aria-live="polite"></span>
-                  </div>
-                  <p class="field-hint" id="service-hint" aria-live="polite" hidden></p>
+                  </fieldset>
 
                   <!-- Shown only when "Other" is picked (form.js) -->
                   <div class="field" id="service-other-field" hidden>
@@ -241,6 +245,7 @@ function footer() {
     <div class="container">
       <div class="footer-bottom">
         <p>&copy; ${new Date().getFullYear()} ${esc(f.copyright)}</p>
+        <p class="footer-powered">${rich(f.poweredBy)}</p>
         <p class="footer-tagline">${esc(jhq.tagline)}</p>
       </div>
     </div>

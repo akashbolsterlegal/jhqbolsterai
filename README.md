@@ -33,10 +33,11 @@ The header shows at the top of the page and slides away on scroll. At 1080px and
 These are the only ones, and each was asked for by name or is needed for the form to work:
 
 - Navigation labels: Home, About
-- Form: Attorney First Name, Attorney Last Name, Phone Number (not required; the label shows no "(optional)"), Service Type, and the options Records for Retrieval (RFR), Medical Summary, Demands, Other
+- Form: Attorney First Name, Attorney Last Name, Phone Number (not required; the label shows no "(optional)"), Service Type, and the checkboxes All, Records for Retrieval (RFR), Medical Summary, Demands, Other
 - "Create your account and start your trial." and the button "Start Your Trial"
 - Footer: the blurb, Get in Touch details and the copyright line, copied from the footer screenshot the team supplied. Quick Links are the same as the top menu (Home, About, Member Benefit) and jump to this page's sections; no link on the page leads to another site.
-- Dropdown placeholder "Select", the form's error messages, and the thank-you title "Thank you."
+- The form's error messages, and the thank-you title "Thank you."
+- Footer: "Powered by MILO", as the team asked.
 - Thank-you message, as the team asked: "Our executive will get in touch with you soon to guide you through the platform."
 
 ## Where things live
@@ -58,9 +59,11 @@ If the Service Type options change, update both `serviceTypes` in `src/content.j
 
 ## The form
 
-Fields: Attorney First Name, Attorney Last Name, Email, Law Firm, Phone Number (not required), Service Type (Records for Retrieval (RFR), Medical Summary, Demands, Other).
+Fields: Attorney First Name, Attorney Last Name, Email, Law Firm, Phone Number (not required), Service Type (checkboxes: All, Records for Retrieval (RFR), Medical Summary, Demands, Other).
 
-- Picking **Other** shows a required "Please specify the service" box. The signup is saved with what was typed, for example `Other: Deposition summaries`, in the same Service type column.
+- Service Type: tick one or more; at least one is required. **All** ticks Records for Retrieval (RFR), Medical Summary and Demands (not Other), and unticks when one of them is unticked.
+- Ticking **Other** shows a required "Please specify the service" box.
+- The choices are saved in the one Service type column, for example `Medical Summary, Demands`, `All` (all three services) or `All, Other: Deposition summaries`.
 
 - Fields are checked in the browser and again on the server.
 - A hidden honeypot field catches bots: they see success, nothing is stored.
@@ -99,5 +102,5 @@ To check the script is live, open the Web app URL in a browser: it shows `{"ok":
 
 ## Open items
 
-- **Service Type descriptions**: not supplied. Add them to `serviceTypes` in `src/content.js`; the description then shows under the dropdown.
+- **Service Type descriptions**: not supplied. Add them to `serviceTypes` in `src/content.js`; the description then shows under that checkbox.
 - **Email**: kept from the Word file's field list (labelled "Email" on the form). It was not in the written field list.
