@@ -136,7 +136,7 @@ const page = {
     submit: "Start Your Trial",
     note: "Exclusively available to JHQ members.",
     successTitle: "Thank you.",
-    successText: "Your details have been received."
+    successText: "Our executive will get in touch with you soon to guide you through the platform."
   },
   /* Footer: copied from the footer screenshot the team supplied (21 Dec 2026). */
   footer: {

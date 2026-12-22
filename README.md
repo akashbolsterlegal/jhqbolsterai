@@ -36,7 +36,8 @@ These are the only ones, and each was asked for by name or is needed for the for
 - Form: Attorney First Name, Attorney Last Name, Phone Number (not required; the label shows no "(optional)"), Service Type, and the options Records for Retrieval (RFR), Medical Summary, Demands, Other
 - "Create your account and start your trial." and the button "Start Your Trial"
 - Footer: the blurb, Get in Touch details and the copyright line, copied from the footer screenshot the team supplied. Quick Links are the same as the top menu (Home, About, Member Benefit) and jump to this page's sections; no link on the page leads to another site.
-- Dropdown placeholder "Select", the form's error messages, and the thank-you card ("Thank you." / "Your details have been received.")
+- Dropdown placeholder "Select", the form's error messages, and the thank-you title "Thank you."
+- Thank-you message, as the team asked: "Our executive will get in touch with you soon to guide you through the platform."
 
 ## Where things live
 
@@ -95,5 +96,4 @@ To check the script is live, open the Web app URL in a browser: it shows `{"ok":
 ## Open items
 
 - **Service Type descriptions**: not supplied. Add them to `serviceTypes` in `src/content.js`; the description then shows under the dropdown.
-- **Thank-you wording**: placeholder, see the list above.
 - **Email**: kept from the Word file's field list (labelled "Email" on the form). It was not in the written field list.
