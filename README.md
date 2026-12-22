@@ -57,7 +57,7 @@ If the Service Type options change, update both `serviceTypes` in `src/content.j
 
 ## The form
 
-Fields: Attorney First Name, Attorney Last Name, Work Email, Law Firm, Phone Number (optional), Service Type (Records for Retrieval (RFR), Medical Summary, Demands, Other).
+Fields: Attorney First Name, Attorney Last Name, Email, Law Firm, Phone Number (optional), Service Type (Records for Retrieval (RFR), Medical Summary, Demands, Other).
 
 - Picking **Other** shows a required "Please specify the service" box. The signup is saved with what was typed, for example `Other: Deposition summaries`, in the same Service type column.
 
@@ -93,4 +93,4 @@ To check the script is live, open the Web app URL in a browser: it shows `{"ok":
 
 - **Service Type descriptions**: not supplied. Add them to `serviceTypes` in `src/content.js`; the description then shows under the dropdown.
 - **Thank-you wording**: placeholder, see the list above.
-- **Work Email**: kept from the Word file's field list. It was not in the written field list.
+- **Email**: kept from the Word file's field list (labelled "Email" on the form). It was not in the written field list.

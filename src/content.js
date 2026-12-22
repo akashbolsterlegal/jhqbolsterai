@@ -116,7 +116,7 @@ const page = {
     fields: {
       firstName: { label: "Attorney First Name" },
       lastName: { label: "Attorney Last Name" },
-      email: { label: "Work Email" },
+      email: { label: "Email" },
       lawFirm: { label: "Law Firm" },
       phone: { label: "Phone Number", optional: "(optional)" },
       serviceType: { label: "Service Type", placeholder: "Select" },
