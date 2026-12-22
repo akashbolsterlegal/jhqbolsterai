@@ -61,35 +61,73 @@
   });
 
   /* ---------- MILO: the phrase folds down to M I L O, then opens again ----------
-     Runs only while the section is on screen, and not at all for visitors who
-     prefer reduced motion (the phrase then stays open). */
+     The rest of each word fades out, then the four letters glide together (and the
+     other way round to open). Gliding is done by measuring where each letter is
+     before and after the change and animating the difference, so the words never
+     jump between lines. Runs only while the section is on screen, and not at all for
+     visitors who prefer reduced motion (the phrase then stays open). */
   var miloEl = document.querySelector("[data-milo]");
   if (miloEl && motion) {
     var miloWords = miloEl.querySelector(".milo-words");
-    var rests = miloEl.querySelectorAll(".milo-rest");
-    var miloTimer = null;
+    var leads = Array.prototype.slice.call(miloEl.querySelectorAll(".milo-lead"));
+    var FADE = 420;  /* keep in step with .milo-rest in styles.css */
+    var GLIDE = 1000;
+    var GLIDE_EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+    var miloTimers = [];
     var miloFolded = false;
 
-    /* each word opens to its own width, and the block keeps its open height so the
-       page below doesn't jump when the words fold onto one line */
+    var later = function (fn, ms) { miloTimers.push(window.setTimeout(fn, ms)); };
+    var stopMilo = function () {
+      miloTimers.forEach(window.clearTimeout);
+      miloTimers = [];
+    };
+
+    /* the block keeps its open height, so the page below doesn't move */
     var measureMilo = function () {
       var folded = miloWords.classList.contains("is-folded");
-      miloWords.classList.add("is-measuring");
       miloWords.classList.remove("is-folded");
       miloWords.style.removeProperty("--milo-h");
-      Array.prototype.forEach.call(rests, function (rest) {
-        rest.style.removeProperty("--w");
-        rest.style.setProperty("--w", rest.scrollWidth + 1 + "px");
-      });
       miloWords.style.setProperty("--milo-h", miloWords.offsetHeight + "px");
       miloWords.classList.toggle("is-folded", folded);
-      void miloWords.offsetWidth; /* apply the snap before transitions return */
-      miloWords.classList.remove("is-measuring");
+    };
+
+    /* change the layout, then let each letter glide from where it was */
+    var glide = function (change) {
+      var first = leads.map(function (el) { return el.getBoundingClientRect(); });
+      change();
+      leads.forEach(function (el, i) {
+        var last = el.getBoundingClientRect();
+        el.style.transition = "none";
+        el.style.transform = "translate(" + (first[i].left - last.left) + "px, " + (first[i].top - last.top) + "px)";
+      });
+      void miloWords.offsetWidth;
+      leads.forEach(function (el) {
+        el.style.transition = "transform " + GLIDE + "ms " + GLIDE_EASE;
+        el.style.transform = "";
+      });
+    };
+
+    var fold = function () {
+      miloWords.classList.add("is-hiding");
+      later(function () {
+        glide(function () { miloWords.classList.add("is-folded"); });
+      }, FADE);
+    };
+    var unfold = function () {
+      glide(function () { miloWords.classList.remove("is-folded"); });
+      later(function () { miloWords.classList.remove("is-hiding"); }, GLIDE - 150);
+    };
+    var reset = function () {
+      stopMilo();
+      miloFolded = false;
+      miloWords.classList.remove("is-folded", "is-hiding");
+      leads.forEach(function (el) { el.style.transition = "none"; el.style.transform = ""; });
     };
     var miloStep = function () {
       miloFolded = !miloFolded;
-      miloWords.classList.toggle("is-folded", miloFolded);
-      miloTimer = window.setTimeout(miloStep, miloFolded ? 2200 : 3400);
+      if (miloFolded) fold();
+      else unfold();
+      later(miloStep, miloFolded ? FADE + GLIDE + 1800 : GLIDE + 3200);
     };
 
     measureMilo();
@@ -101,14 +139,8 @@
     });
 
     new IntersectionObserver(function (entries) {
-      var visible = entries[0].isIntersecting;
-      window.clearTimeout(miloTimer);
-      if (visible) {
-        miloTimer = window.setTimeout(miloStep, 1800);
-      } else {
-        miloFolded = false;
-        miloWords.classList.remove("is-folded");
-      }
+      reset();
+      if (entries[0].isIntersecting) later(miloStep, 1600);
     }, { threshold: 0.4 }).observe(miloEl);
   }
 

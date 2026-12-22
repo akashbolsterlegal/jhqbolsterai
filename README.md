@@ -38,7 +38,7 @@ These are the only ones, and each was asked for by name or is needed for the for
 - Footer: the blurb, Get in Touch details and the copyright line, copied from the footer screenshot the team supplied. Quick Links are the same as the top menu (Home, About, Member Benefit) and jump to this page's sections; no link on the page leads to another site.
 - The form's error messages, and the thank-you title "Thank you."
 - Footer: "Built on Legal Expertise. Powered by MILO", as the team asked.
-- The section after the hero, "Multilayer Intelligence for Legal Operations", as the team asked. Its words fold down to M I L O and open again while it is on screen (`page.milo` in `src/content.js`); for visitors who prefer reduced motion it stays open.
+- The section after the hero, "Multilayer Intelligence for Legal Operations", as the team asked. The rest of each word fades out and the letters glide together into M I L O, then it opens again, while it is on screen (`page.milo` in `src/content.js`); for visitors who prefer reduced motion it stays open.
 - The name "Bolster Legal AI" in place of the Word file's "Bolster.AI", everywhere on the page (text, page title, logo alt text, copyright), as the team asked.
 - Thank-you message, as the team asked: "Our executive will get in touch with you soon to guide you through the platform."
 

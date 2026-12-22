@@ -416,7 +416,7 @@ em {
 
 /* =========================================================
    MILO — the phrase folds down to M I L O and opens again
-   (page.js adds .is-folded in turns; without motion it stays open)
+   (page.js runs it; without motion it stays open)
    ========================================================= */
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -434,16 +434,12 @@ em {
   column-gap: 0.26em; min-height: var(--milo-h, auto);
   font-size: clamp(40px, 7.2vw, 108px); font-weight: 700; line-height: 1.04; letter-spacing: -0.04em;
 }
-.milo-word { display: inline-flex; white-space: nowrap; transition: margin 900ms var(--ease-in-out); }
-.milo-lead { color: var(--accent-soft); }
-.milo-rest {
-  display: inline-block; overflow: hidden; max-width: var(--w, 12em);
-  padding-block: 0.14em; margin-block: -0.14em; /* keeps g, p and y from being cut */
-  transition: max-width 900ms var(--ease-in-out), opacity 600ms var(--ease-in-out);
-}
-.is-folded .milo-rest { max-width: 0; opacity: 0; }
-.is-folded .milo-joiner { margin-right: -0.26em; } /* "for" takes its gap with it */
-.milo-words.is-measuring, .milo-words.is-measuring * { transition: none; }
+.milo-word { display: inline-flex; white-space: nowrap; }
+.milo-lead { display: inline-block; color: var(--accent-soft); will-change: transform; }
+.milo-rest { display: inline-block; transition: opacity 420ms var(--ease-in-out); }
+/* fold: the rest of each word fades out, then the letters glide together (page.js) */
+.is-hiding .milo-rest { opacity: 0; }
+.is-folded .milo-rest, .is-folded .milo-joiner { display: none; }
 
 /* =========================================================
    ABOUT — benefits + mission
