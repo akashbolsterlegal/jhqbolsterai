@@ -21,7 +21,7 @@ People on the same network can open it at `http://<this PC's IP address>:4310` w
 | Header: logo, nav pill, Start Your Trial | | |
 | Hero: dark band with the offer badge and heading; the account form overlaps the band | Home | Intelligent Legal Support at Every Stage of Your Case. |
 | Benefit cards + mission panel | About | More Than AI. A Better Way to Work. / Your Time Belongs Where It Matters Most. |
-| Member benefit | Member Benefit | Experience Bolster.AI for Yourself. |
+| Member benefit | Member Benefit | Experience Bolster Legal AI for Yourself. |
 | Footer: logo and blurb, Quick Links, Get in Touch | | Tagline only (bottom right) |
 
 The page shows Version 1 of the Word file's copy. To switch to Version 2, set `COPY_VERSION = "2"` in `src/content.js`.
@@ -33,11 +33,13 @@ The header shows at the top of the page and slides away on scroll. At 1080px and
 These are the only ones, and each was asked for by name or is needed for the form to work:
 
 - Navigation labels: Home, About
-- Form: Attorney First Name, Attorney Last Name, Phone Number (not required; the label shows no "(optional)"), Service Type, and the checkboxes All, Records for Retrieval (RFR), Medical Summary, Demands, Other
+- Form: Attorney First Name, Attorney Last Name, Phone Number (not required; the label shows no "(optional)"), Service Type (a dropdown with checkboxes, placeholder "Select"), and the options All, Records for Retrieval (RFR), Medical Summary, Demands, Other
 - "Create your account and start your trial." and the button "Start Your Trial"
 - Footer: the blurb, Get in Touch details and the copyright line, copied from the footer screenshot the team supplied. Quick Links are the same as the top menu (Home, About, Member Benefit) and jump to this page's sections; no link on the page leads to another site.
 - The form's error messages, and the thank-you title "Thank you."
-- Footer: "Powered by MILO", as the team asked.
+- Footer: "Built on Legal Expertise. Powered by MILO", as the team asked.
+- The section after the hero, "Multilayer Intelligence for Legal Operations", as the team asked. Its words fold down to M I L O and open again while it is on screen (`page.milo` in `src/content.js`); for visitors who prefer reduced motion it stays open.
+- The name "Bolster Legal AI" in place of the Word file's "Bolster.AI", everywhere on the page (text, page title, logo alt text, copyright), as the team asked.
 - Thank-you message, as the team asked: "Our executive will get in touch with you soon to guide you through the platform."
 
 ## Where things live
@@ -59,9 +61,9 @@ If the Service Type options change, update both `serviceTypes` in `src/content.j
 
 ## The form
 
-Fields: Attorney First Name, Attorney Last Name, Email, Law Firm, Phone Number (not required), Service Type (checkboxes: All, Records for Retrieval (RFR), Medical Summary, Demands, Other).
+Fields: Attorney First Name, Attorney Last Name, Email, Law Firm, Phone Number (not required), Service Type (a dropdown with checkboxes: All, Records for Retrieval (RFR), Medical Summary, Demands, Other).
 
-- Service Type: tick one or more; at least one is required. **All** ticks Records for Retrieval (RFR), Medical Summary and Demands (not Other), and unticks when one of them is unticked.
+- Service Type: open the dropdown and tick one or more; at least one is required. The closed box shows the picks, e.g. "RFR, Demands" or "All, Other". **All** ticks Records for Retrieval (RFR), Medical Summary and Demands (not Other), and unticks when one of them is unticked.
 - Ticking **Other** shows a required "Please specify the service" box.
 - The choices are saved in the one Service type column, for example `Medical Summary, Demands`, `All` (all three services) or `All, Other: Deposition summaries`.
 

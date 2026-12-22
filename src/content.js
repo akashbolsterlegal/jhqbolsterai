@@ -26,13 +26,13 @@ const versions = {
     hero: {
       eyebrow: "EXCLUSIVE OFFER | FOR JHQ MEMBERS",
       title: "Intelligent Legal Support at Every *Stage of Your Case.*",
-      lead: "Meet Bolster.AI, a legal AI platform built on years of experience supporting law firms.",
+      lead: "Meet Bolster Legal AI, a legal AI platform built on years of experience supporting law firms.",
       body: [
-        "From client intake, case file organization, and calendaring to medical records retrieval, medical record and billing summarization, demand letter preparation, and litigation drafting, Bolster.AI brings intelligent assistance to your everyday legal work.",
+        "From client intake, case file organization, and calendaring to medical records retrieval, medical record and billing summarization, demand letter preparation, and litigation drafting, Bolster Legal AI brings intelligent assistance to your everyday legal work.",
         "Spend less time on repetitive tasks and more time building cases, developing strategies, and advocating for your clients."
       ],
       offerTitle: "2,500 Complimentary Credits",
-      offerText: "Experience Bolster.AI with 2,500 complimentary credits for 14 days. Exclusively for JHQ members.",
+      offerText: "Experience Bolster Legal AI with 2,500 complimentary credits for 14 days. Exclusively for JHQ members.",
       cta: "Claim Your Exclusive Access"
     },
     benefits: {
@@ -49,13 +49,14 @@ const versions = {
       text: "Our goal is simple: to give attorneys more time to practice law, build stronger cases, advocate for their clients, and grow their firms."
     },
     closing: {
-      title: "Experience Bolster.AI for Yourself.",
-      sub: "Put Bolster.AI to work, explore its capabilities, and discover how it can support your practice.",
+      title: "Experience Bolster Legal AI for Yourself.",
+      sub: "Put Bolster Legal AI to work, explore its capabilities, and discover how it can support your practice.",
       benefitTitle: "Your Exclusive JHQ Member Benefit",
       stats: ["2,500 complimentary credits", "14 days of platform access"],
       note: "An opportunity to experience AI-powered legal workflows firsthand",
       cta: "Claim My Complimentary Access"
     },
+    /* not shown on the page: the team asked to remove it from the footer */
     tagline: "Built on Legal Expertise. Powered by Artificial Intelligence."
   },
 
@@ -63,13 +64,13 @@ const versions = {
     hero: {
       eyebrow: "EXCLUSIVE BENEFIT | FOR JHQ MEMBERS",
       title: "From Client Intake to Trial.\n*Make Every Stage of Legal Work More Efficient.*",
-      lead: "Meet Bolster.AI, a legal AI platform built on years of experience supporting law firms and understanding the demands of legal practice.",
+      lead: "Meet Bolster Legal AI, a legal AI platform built on years of experience supporting law firms and understanding the demands of legal practice.",
       body: [
-        "From organizing new case files, managing client information, and calendaring deadlines to retrieving medical records, summarizing treatment histories, drafting demand letters, and preparing litigation documents, Bolster.AI brings intelligent assistance to the work that moves your cases forward.",
-        "Designed to reduce manual effort, accelerate case preparation, and support your team's productivity, Bolster.AI helps you accomplish more without compromising the importance of human judgment."
+        "From organizing new case files, managing client information, and calendaring deadlines to retrieving medical records, summarizing treatment histories, drafting demand letters, and preparing litigation documents, Bolster Legal AI brings intelligent assistance to the work that moves your cases forward.",
+        "Designed to reduce manual effort, accelerate case preparation, and support your team's productivity, Bolster Legal AI helps you accomplish more without compromising the importance of human judgment."
       ],
       offerTitle: "2,500 Complimentary Credits",
-      offerText: "Explore Bolster.AI with 2,500 complimentary credits for 14 days, exclusively for JHQ members.",
+      offerText: "Explore Bolster Legal AI with 2,500 complimentary credits for 14 days, exclusively for JHQ members.",
       cta: "Claim Your Exclusive Access"
     },
     benefits: {
@@ -87,8 +88,8 @@ const versions = {
       text: "Our purpose is to help attorneys spend less time managing paperwork and more time doing what they do best: practicing law, developing case strategies, advocating for their clients, and growing their firms."
     },
     closing: {
-      title: "Don't Just Take Our Word for It. Discover What Bolster.AI Can Do for Your Firm.",
-      sub: "Explore the platform, prepare a draft, review case information, and discover how Bolster.AI can fit into your firm's existing workflow.",
+      title: "Don't Just Take Our Word for It. Discover What Bolster Legal AI Can Do for Your Firm.",
+      sub: "Explore the platform, prepare a draft, review case information, and discover how Bolster Legal AI can fit into your firm's existing workflow.",
       benefitTitle: "Your Exclusive JHQ Member Benefit",
       stats: ["2,500 Complimentary Credits", "14 Days of Access"],
       note: "Experience AI-powered legal work on your own terms.",
@@ -100,10 +101,10 @@ const versions = {
 
 /* Page-specific labels: navigation and form (the words the team asked for). */
 const page = {
-  title: "Bolster.AI | Exclusive Offer for JHQ Members",
+  title: "Bolster Legal AI | Exclusive Offer for JHQ Members",
   /* Brand logo image (branding, not page copy) */
   logo: "https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png",
-  logoAlt: "Bolster.AI",
+  logoAlt: "Bolster Legal AI",
   /* Favicon: the square Bolster swirl mark, the same files the main website uses */
   icons: {
     small: "https://bolsterlegal.ai/wp-content/uploads/2026/11/cropped-logo_bolsterai-32x32.png",
@@ -126,16 +127,18 @@ const page = {
       lawFirm: { label: "Law Firm" },
       /* Not required, but the label does not say "(optional)" */
       phone: { label: "Phone Number" },
-      /* Checkboxes: pick one or more. "All" ticks every service above "Other". */
-      serviceType: { label: "Service Type", all: "All" },
+      /* Dropdown with checkboxes: pick one or more. "All" ticks every service above
+         "Other". The box shows the picked names (short names where given), or "Select". */
+      serviceType: { label: "Service Type", placeholder: "Select", all: "All" },
       /* Shown only when "Other" is picked in Service Type */
       serviceOther: { label: "Please specify the service" }
     },
-    /* Service Type checkboxes (after "All"). Descriptions are empty until the team
-       supplies them; once filled in, the description shows under that checkbox.
+    /* Service Type options (after "All"). "short" is what the closed box shows.
+       Descriptions are empty until the team supplies them; once filled in, the
+       description shows under that option.
        Keep this list in step with SERVICE_TYPES in server.js. */
     serviceTypes: [
-      { value: "Records for Retrieval (RFR)", description: "" },
+      { value: "Records for Retrieval (RFR)", short: "RFR", description: "" },
       { value: "Medical Summary", description: "" },
       { value: "Demands", description: "" },
       { value: "Other", description: "" }
@@ -146,6 +149,18 @@ const page = {
     successText: "Our executive will get in touch with you soon to guide you through the platform."
   },
   /* Footer: copied from the footer screenshot the team supplied (21 Dec 2026). */
+  /* Section after the hero, as the team asked (not in the Word file). The words fold
+     down to their first letters, M I L O, then open again. A word with no "lead"
+     (here "for") folds away completely. */
+  milo: {
+    words: [
+      { lead: "M", rest: "ultilayer" },
+      { lead: "I", rest: "ntelligence" },
+      { lead: "", rest: "for" },
+      { lead: "L", rest: "egal" },
+      { lead: "O", rest: "perations" }
+    ]
+  },
   footer: {
     blurb: "Combining AI technology with experienced virtual paralegal support to help law firms manage everyday legal work more efficiently.",
     /* Quick Links are the same as the top menu (page.nav): they jump to sections
@@ -160,9 +175,9 @@ const page = {
     emailLabel: "Email",
     /* The first address is the primary one and is shown first. */
     emails: ["diya@bolsterlegal.com", "support@bolsterlegal.com"],
-    copyright: "Bolster AI. All rights reserved.",
+    copyright: "Bolster Legal AI. All rights reserved.",
     /* the team's wording; *MILO* is set in the brand colour */
-    poweredBy: "Powered by *MILO*"
+    poweredBy: "Built on Legal Expertise. Powered by *MILO*"
   }
 };
 

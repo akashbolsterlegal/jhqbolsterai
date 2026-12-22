@@ -60,6 +60,58 @@
     });
   });
 
+  /* ---------- MILO: the phrase folds down to M I L O, then opens again ----------
+     Runs only while the section is on screen, and not at all for visitors who
+     prefer reduced motion (the phrase then stays open). */
+  var miloEl = document.querySelector("[data-milo]");
+  if (miloEl && motion) {
+    var miloWords = miloEl.querySelector(".milo-words");
+    var rests = miloEl.querySelectorAll(".milo-rest");
+    var miloTimer = null;
+    var miloFolded = false;
+
+    /* each word opens to its own width, and the block keeps its open height so the
+       page below doesn't jump when the words fold onto one line */
+    var measureMilo = function () {
+      var folded = miloWords.classList.contains("is-folded");
+      miloWords.classList.add("is-measuring");
+      miloWords.classList.remove("is-folded");
+      miloWords.style.removeProperty("--milo-h");
+      Array.prototype.forEach.call(rests, function (rest) {
+        rest.style.removeProperty("--w");
+        rest.style.setProperty("--w", rest.scrollWidth + 1 + "px");
+      });
+      miloWords.style.setProperty("--milo-h", miloWords.offsetHeight + "px");
+      miloWords.classList.toggle("is-folded", folded);
+      void miloWords.offsetWidth; /* apply the snap before transitions return */
+      miloWords.classList.remove("is-measuring");
+    };
+    var miloStep = function () {
+      miloFolded = !miloFolded;
+      miloWords.classList.toggle("is-folded", miloFolded);
+      miloTimer = window.setTimeout(miloStep, miloFolded ? 2200 : 3400);
+    };
+
+    measureMilo();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureMilo);
+    var miloResize = null;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(miloResize);
+      miloResize = window.setTimeout(measureMilo, 150);
+    });
+
+    new IntersectionObserver(function (entries) {
+      var visible = entries[0].isIntersecting;
+      window.clearTimeout(miloTimer);
+      if (visible) {
+        miloTimer = window.setTimeout(miloStep, 1800);
+      } else {
+        miloFolded = false;
+        miloWords.classList.remove("is-folded");
+      }
+    }, { threshold: 0.4 }).observe(miloEl);
+  }
+
   /* ---------- Reveals and staggers ---------- */
   /* stagger order (CSP-safe: set from script, not inline style attributes) */
   document.querySelectorAll("[data-stagger]").forEach(function (parent) {

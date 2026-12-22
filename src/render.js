@@ -42,16 +42,22 @@ function header() {
 function formCard() {
   const f = page.form;
   const fl = f.fields;
-  /* Service Type: "All" first, then one checkbox per service ("Other" last) */
-  const check = (id, name, value, label, description) => `
-                      <label class="check" for="${id}">
-                        <input id="${id}" type="checkbox"${name ? ` name="${name}"` : ""} value="${esc(value)}">
-                        <span class="check-box" aria-hidden="true"></span>
-                        <span class="check-text">${esc(label)}${description ? `<small>${esc(description)}</small>` : ""}</span>
-                      </label>`;
+  /* Service Type: a dropdown of checkboxes. "All" first, a line, the services,
+     a line, then "Other". */
+  const check = (id, name, value, label, short, description) => `
+                        <label class="check" for="${id}">
+                          <input id="${id}" type="checkbox"${name ? ` name="${name}"` : ""} value="${esc(value)}"${short ? ` data-short="${esc(short)}"` : ""}>
+                          <span class="check-box" aria-hidden="true"></span>
+                          <span class="check-text">${esc(label)}${description ? `<small>${esc(description)}</small>` : ""}</span>
+                        </label>`;
+  const line = `
+                        <span class="multi-line" aria-hidden="true"></span>`;
   const options =
     check("service-all", "", "All", fl.serviceType.all) +
-    f.serviceTypes.map((d, k) => check("service-" + (k + 1), "service_type", d.value, d.value, d.description)).join("");
+    line +
+    f.serviceTypes
+      .map((d, k) => (d.value === "Other" ? line : "") + check("service-" + (k + 1), "service_type", d.value, d.value, d.short, d.description))
+      .join("");
   return `
               <div class="form-card" id="create-account">
                 <form id="trial-form" class="trial-form" action="/api/trial" method="post" novalidate>
@@ -90,12 +96,17 @@ function formCard() {
                     </div>
                   </div>
 
-                  <fieldset class="field field-checks" id="service-type">
-                    <legend>${esc(fl.serviceType.label)}</legend>
-                    <div class="check-grid">${options}
+                  <div class="field field-multi" id="service-type">
+                    <span class="field-label" id="service-type-label">${esc(fl.serviceType.label)}</span>
+                    <div class="multi" data-multi>
+                      <button class="multi-btn" id="service-type-btn" type="button" aria-expanded="false" aria-controls="service-type-list" aria-labelledby="service-type-label service-type-btn">
+                        <span class="multi-value is-empty" data-placeholder="${esc(fl.serviceType.placeholder)}">${esc(fl.serviceType.placeholder)}</span>
+                      </button>
+                      <div class="multi-list" id="service-type-list" role="group" aria-labelledby="service-type-label" hidden>${options}
+                      </div>
                     </div>
                     <span class="field-error" aria-live="polite"></span>
-                  </fieldset>
+                  </div>
 
                   <!-- Shown only when "Other" is picked (form.js) -->
                   <div class="field" id="service-other-field" hidden>
@@ -176,6 +187,26 @@ function hero() {
     </section>`;
 }
 
+/* ---------- MILO: the phrase folds down to M I L O and opens again (page.js) ---------- */
+function milo() {
+  const words = page.milo.words;
+  const phrase = words.map((w) => w.lead + w.rest).join(" ");
+  const visual = words
+    .map(
+      (w) =>
+        `<span class="milo-word${w.lead ? "" : " milo-joiner"}">${w.lead ? `<span class="milo-lead">${esc(w.lead)}</span>` : ""}<span class="milo-rest">${esc(w.rest)}</span></span>`
+    )
+    .join("");
+  return `
+    <section class="milo" aria-label="${esc(phrase)}">
+      <div class="container">
+        <div class="milo-panel">
+          <p class="milo-phrase" data-milo><span class="sr-only">${esc(phrase)}</span><span class="milo-words" aria-hidden="true">${visual}</span></p>
+        </div>
+      </div>
+    </section>`;
+}
+
 /* ---------- about: benefits + mission ---------- */
 function about() {
   const b = jhq.benefits;
@@ -246,7 +277,6 @@ function footer() {
       <div class="footer-bottom">
         <p>&copy; ${new Date().getFullYear()} ${esc(f.copyright)}</p>
         <p class="footer-powered">${rich(f.poweredBy)}</p>
-        <p class="footer-tagline">${esc(jhq.tagline)}</p>
       </div>
     </div>
   </footer>`;
@@ -280,6 +310,7 @@ ${header()}
 
   <main id="main">
 ${hero()}
+${milo()}
 ${about()}
 ${closing()}
   </main>

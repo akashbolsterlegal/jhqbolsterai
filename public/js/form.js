@@ -48,10 +48,15 @@
   form.elements.landing_page.value = window.location.origin + window.location.pathname;
   form.elements.referrer.value = referrer || "none";
 
-  /* ---------- Service Type checkboxes ----------
+  /* ---------- Service Type: a dropdown of checkboxes ----------
      "All" ticks every service except "Other" (which needs its own text), and stays
-     in step when the services are ticked one by one. */
+     in step when the services are ticked one by one. The closed box shows the picked
+     names, e.g. "RFR, Demands", or "All", or "Select" when nothing is picked. */
   var serviceGroup = document.getElementById("service-type");
+  var multi = serviceGroup.querySelector("[data-multi]");
+  var serviceBtn = document.getElementById("service-type-btn");
+  var serviceList = document.getElementById("service-type-list");
+  var serviceValue = serviceBtn.querySelector(".multi-value");
   var allBox = document.getElementById("service-all");
   var serviceBoxes = Array.prototype.slice.call(form.querySelectorAll('input[name="service_type"]'));
   var namedBoxes = serviceBoxes.filter(function (box) { return box.value !== "Other"; });
@@ -84,16 +89,52 @@
     return !msg;
   }
 
+  function showPicked() {
+    var label = function (box) { return box.getAttribute("data-short") || box.value; };
+    var picked = allBox.checked
+      ? ["All"]
+      : namedBoxes.filter(function (box) { return box.checked; }).map(label);
+    if (otherBox && otherBox.checked) picked.push(label(otherBox));
+    serviceValue.textContent = picked.length ? picked.join(", ") : serviceValue.getAttribute("data-placeholder");
+    serviceValue.classList.toggle("is-empty", !picked.length);
+  }
+
+  function setOpen(open, focusButton) {
+    serviceList.hidden = !open;
+    serviceBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open && focusButton) serviceBtn.focus();
+  }
+  serviceBtn.addEventListener("click", function () {
+    var open = serviceList.hidden;
+    setOpen(open);
+    if (open) allBox.focus();
+  });
+  /* closes on Escape, on a click elsewhere, and when focus moves on past the list */
+  multi.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !serviceList.hidden) {
+      event.preventDefault();
+      setOpen(false, true);
+    }
+  });
+  document.addEventListener("click", function (event) {
+    if (!serviceList.hidden && !multi.contains(event.target)) setOpen(false);
+  });
+  multi.addEventListener("focusout", function (event) {
+    if (event.relatedTarget && !multi.contains(event.relatedTarget)) setOpen(false);
+  });
+
   allBox.addEventListener("change", function () {
     namedBoxes.forEach(function (box) { box.checked = allBox.checked; });
     allBox.indeterminate = false;
   });
   namedBoxes.forEach(function (box) { box.addEventListener("change", syncAll); });
-  if (otherBox) otherBox.addEventListener("change", function () { showOther(true); });
-  form.addEventListener("change", function (event) {
-    if (event.target.type === "checkbox" && serviceGroup.classList.contains("has-error")) validateServices();
+  if (otherBox) otherBox.addEventListener("change", function () { showOther(false); });
+  serviceList.addEventListener("change", function () {
+    showPicked();
+    if (serviceGroup.classList.contains("has-error")) validateServices();
   });
   syncAll();
+  showPicked();
   showOther(false);
 
   /* ---------- Validation ---------- */
@@ -173,7 +214,7 @@
       if (input === otherInput) return; /* checked after the services, in page order */
       if (!validateField(input) && !firstInvalid) firstInvalid = input;
     });
-    if (!validateServices() && !firstInvalid) firstInvalid = allBox;
+    if (!validateServices() && !firstInvalid) firstInvalid = serviceBtn;
     if (!validateField(otherInput) && !firstInvalid) firstInvalid = otherInput;
     if (firstInvalid) {
       setStatus("Please complete the highlighted fields.", true);
@@ -206,7 +247,7 @@
               if (!first) first = input;
             }
           });
-          if (first) (first === serviceGroup ? allBox : first).focus();
+          if (first) (first === serviceGroup ? serviceBtn : first).focus();
         }
         setStatus((r.body && r.body.error) || "Something went wrong sending your request. Please try again.", true);
       })

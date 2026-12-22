@@ -323,20 +323,44 @@ em {
 .field.has-error input, .field.has-error select { border-color: var(--error); }
 .field-error { font-size: 13px; line-height: 1.35; color: var(--error); }
 .field-error:empty { display: none; }
-/* Service Type: checkbox tiles, two to a row ("All" first) */
-.field-checks { margin: 0; padding: 0; border: 0; }
-.field-checks legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink); }
-.check-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-@container (max-width: 340px) { .check-grid { grid-template-columns: minmax(0, 1fr); } }
-.check {
-  position: relative; display: flex; align-items: flex-start; gap: 10px; min-height: 48px; padding: 13px 12px;
-  font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--ink); cursor: pointer;
+/* Service Type: a dropdown of checkboxes. The box shows the picked names;
+   the list opens in place (the hero panel clips anything that sticks out). */
+.field-label { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.multi-btn {
+  position: relative; display: flex; align-items: center; width: 100%; height: 50px; padding: 12px 40px 12px 14px;
+  font: 400 16px/1.4 var(--font-sans); color: var(--ink); text-align: left; cursor: pointer;
   background: #FCFAF8; border: 1px solid rgba(18, 10, 11, 0.1); border-radius: var(--r-sm);
-  transition: border-color var(--t-fast), background-color var(--t-fast), box-shadow var(--t-fast);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast);
+}
+.multi-btn::after {
+  content: ""; position: absolute; right: 14px; top: 50%; width: 12px; height: 8px; margin-top: -4px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%235C4F49' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center;
+  transition: transform var(--t-fast);
+}
+.multi-btn[aria-expanded="true"]::after { transform: rotate(180deg); }
+.multi-btn:focus-visible, .multi-btn[aria-expanded="true"] {
+  outline: none; border-color: var(--accent); background-color: #fff; box-shadow: 0 0 0 4px rgba(225, 64, 47, 0.12);
+}
+.multi-value { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.multi-value.is-empty { color: var(--ink-mute); }
+.field.has-error .multi-btn { border-color: var(--error); }
+.multi-list {
+  display: grid; margin-top: 2px; padding: 6px;
+  background: #fff; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+  box-shadow: 0 18px 40px -24px rgba(18, 10, 11, 0.35);
+}
+.multi-list[hidden] { display: none; }
+.motion .multi-list:not([hidden]) { animation: multi-open 180ms var(--ease-out) both; }
+@keyframes multi-open { from { opacity: 0; transform: translateY(-4px); } }
+.multi-line { height: 1px; margin: 4px 8px; background: var(--line); }
+.check {
+  position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 11px 10px;
+  font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--ink); cursor: pointer;
+  border-radius: 8px; transition: background-color var(--t-fast);
 }
 .check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .check-box {
-  flex: none; position: relative; width: 20px; height: 20px; margin-top: 0; border-radius: 6px;
+  flex: none; position: relative; width: 20px; height: 20px; border-radius: 6px;
   background: #fff; border: 1.5px solid var(--line-strong);
   transition: background-color var(--t-fast), border-color var(--t-fast);
 }
@@ -345,16 +369,14 @@ em {
   border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform var(--t-fast);
 }
 .check-text small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--ink-soft); }
-@media (hover: hover) { .check:hover { border-color: var(--line-strong); background: #fff; } }
-.check:has(input:checked) { background: var(--brand-50); border-color: var(--accent); }
+@media (hover: hover) { .check:hover { background: var(--brand-50); } }
 .check input:checked + .check-box { background: var(--accent); border-color: var(--accent); }
 .check input:checked + .check-box::after { transform: rotate(45deg) scale(1); }
 .check input:indeterminate + .check-box { border-color: var(--accent); }
 .check input:indeterminate + .check-box::after {
   left: 4px; top: 7.25px; width: 9px; height: 0; border-width: 0 0 2px; border-color: var(--accent); transform: none;
 }
-.check:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.field-checks.has-error .check { border-color: var(--error); }
+.check:has(input:focus-visible) { background: var(--brand-50); outline: 2px solid var(--accent); outline-offset: -2px; }
 .field-hint { margin-top: -6px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
 .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
@@ -393,6 +415,37 @@ em {
 .motion .form-success.is-playing .success-text { animation: rise 500ms var(--ease-out) 1600ms both; }
 
 /* =========================================================
+   MILO — the phrase folds down to M I L O and opens again
+   (page.js adds .is-folded in turns; without motion it stays open)
+   ========================================================= */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.milo { padding-top: clamp(8px, 2vw, 24px); }
+.milo .container { max-width: 1400px; }
+.milo-panel {
+  padding: clamp(56px, 8vw, 120px) clamp(20px, 5vw, 72px);
+  text-align: center; color: var(--on-dark);
+  background: var(--dark-surface); border-radius: var(--r-xl); box-shadow: var(--shadow-card-lg);
+}
+.milo-words {
+  display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; justify-content: center;
+  column-gap: 0.26em; min-height: var(--milo-h, auto);
+  font-size: clamp(40px, 7.2vw, 108px); font-weight: 700; line-height: 1.04; letter-spacing: -0.04em;
+}
+.milo-word { display: inline-flex; white-space: nowrap; transition: margin 900ms var(--ease-in-out); }
+.milo-lead { color: var(--accent-soft); }
+.milo-rest {
+  display: inline-block; overflow: hidden; max-width: var(--w, 12em);
+  padding-block: 0.14em; margin-block: -0.14em; /* keeps g, p and y from being cut */
+  transition: max-width 900ms var(--ease-in-out), opacity 600ms var(--ease-in-out);
+}
+.is-folded .milo-rest { max-width: 0; opacity: 0; }
+.is-folded .milo-joiner { margin-right: -0.26em; } /* "for" takes its gap with it */
+.milo-words.is-measuring, .milo-words.is-measuring * { transition: none; }
+
+/* =========================================================
    ABOUT — benefits + mission
    ========================================================= */
 .benefits { padding: var(--section-y) 0; }
@@ -423,13 +476,22 @@ em {
   .benefit-grid.cols-5 .benefit-card h3 { font-size: 18px; }
 }
 
+/* Mission: dark panel with a soft dot grid and a red stripe along the top */
 .mission-panel {
+  position: relative; overflow: hidden;
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
-  margin-top: clamp(40px, 6vw, 88px); padding: clamp(32px, 5.4vw, 80px) clamp(24px, 5vw, 72px);
-  background: var(--blush); border-radius: var(--r-xl); box-shadow: inset 0 0 0 1px rgba(225, 64, 47, 0.1);
+  margin-top: clamp(40px, 6vw, 88px); padding: clamp(40px, 6vw, 96px) clamp(24px, 5vw, 72px) clamp(36px, 5.6vw, 88px);
+  color: var(--on-dark);
+  background-color: var(--dark-surface);
+  background-image: radial-gradient(rgba(255, 203, 190, 0.22) 1px, transparent 1.3px);
+  background-size: 18px 18px; background-position: center;
+  border-radius: var(--r-xl); box-shadow: var(--shadow-card-lg);
 }
-.mission-panel h2 { font-size: clamp(1.75rem, 3.2vw, 2.7rem); line-height: 1.08; }
-.mission-panel p { font-size: clamp(17px, 1.5vw, 19px); line-height: 1.6; color: var(--ink-soft); }
+.mission-panel::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--grad);
+}
+.mission-panel h2 { font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.05; color: var(--on-dark); }
+.mission-panel p { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.6; color: var(--on-dark-soft); }
 @media (min-width: 901px) {
   .mission-panel { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
 }
