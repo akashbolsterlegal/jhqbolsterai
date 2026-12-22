@@ -104,6 +104,12 @@ const page = {
   /* Brand logo image (branding, not page copy) */
   logo: "https://bolsterlegal.ai/wp-content/uploads/2026/11/logo_bolsterai.png",
   logoAlt: "Bolster.AI",
+  /* Favicon: the square Bolster swirl mark, the same files the main website uses */
+  icons: {
+    small: "https://bolsterlegal.ai/wp-content/uploads/2026/11/cropped-logo_bolsterai-32x32.png",
+    large: "https://bolsterlegal.ai/wp-content/uploads/2026/11/cropped-logo_bolsterai-192x192.png",
+    apple: "https://bolsterlegal.ai/wp-content/uploads/2026/11/cropped-logo_bolsterai-180x180.png"
+  },
   nav: [
     { label: "Home", href: "#top" },
     { label: "About", href: "#about" },

@@ -258,7 +258,9 @@ function renderPage(assetV) {
   <title>${esc(page.title)}</title>
   <meta name="description" content="${esc(jhq.hero.lead)}">
   <meta name="theme-color" content="#CA142E">
-  <link rel="icon" href="${esc(page.logo)}">
+  <link rel="icon" href="${esc(page.icons.small)}" sizes="32x32">
+  <link rel="icon" href="${esc(page.icons.large)}" sizes="192x192">
+  <link rel="apple-touch-icon" href="${esc(page.icons.apple)}">
   <script src="/js/boot.js${v}"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
