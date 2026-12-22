@@ -429,6 +429,14 @@ em {
   text-align: center; color: var(--on-dark);
   background: var(--dark-surface); border-radius: var(--r-xl); box-shadow: var(--shadow-card-lg);
 }
+/* "We use": bright spaced capitals that gently pulse (still when motion is off) */
+.milo-eyebrow {
+  margin-bottom: clamp(14px, 2vw, 26px); padding-left: 0.3em; /* balances the trailing letter space */
+  font-size: clamp(14px, 1.5vw, 20px); font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
+  color: #F0997B;
+}
+.motion .milo-eyebrow { animation: milo-glow 2.4s ease-in-out infinite; }
+@keyframes milo-glow { 50% { opacity: 0.55; } }
 .milo-words {
   display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; justify-content: center;
   column-gap: 0.26em; min-height: var(--milo-h, auto);

@@ -153,8 +153,10 @@ const page = {
      down to their first letters, M I L O, then open again. A word with no "lead"
      (here "for") folds away completely. */
   milo: {
+    /* small line above the phrase */
+    eyebrow: "We use",
     words: [
-      { lead: "M", rest: "ultilayer" },
+      { lead: "M", rest: "ultilayered" },
       { lead: "I", rest: "ntelligence" },
       { lead: "", rest: "for" },
       { lead: "L", rest: "egal" },

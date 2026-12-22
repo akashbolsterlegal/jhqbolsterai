@@ -24,6 +24,9 @@ const SERVICE_TYPES = ["Records for Retrieval (RFR)", "Medical Summary", "Demand
 const OTHER = "Other"; /* the option that needs the "Please specify the service" box */
 const NAMED_SERVICES = SERVICE_TYPES.filter((s) => s !== OTHER); /* what "All" stands for */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/* keep in step with public/js/form.js */
+const NAME_RE = /^\p{L}[\p{L}\p{M}\s.'’-]*$/u; /* letters, with spaces . ' - between */
+const PHONE_RE = /^[\d\s()+.-]*\d[\d\s()+.-]*$/; /* any length; digits and + ( ) - . spaces */
 const CSV_COLUMNS = [
   "submitted_at", "first_name", "last_name", "work_email", "law_firm", "phone", "service_type",
   "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "landing_page", "referrer"
@@ -106,7 +109,7 @@ function validate(body) {
     last_name: clean(body.last_name, 120),
     work_email: clean(body.work_email, 200),
     law_firm: clean(body.law_firm, 160),
-    phone: clean(body.phone, 40),
+    phone: clean(body.phone, 100), /* no length rule; this only stops absurd input */
     /* the ticked Service Type checkboxes (a list; one value is accepted too) */
     service_type: [].concat(body.service_type == null ? [] : body.service_type).slice(0, 10).map((s) => clean(s, 60)),
     service_other: clean(body.service_other, 160),
@@ -120,11 +123,13 @@ function validate(body) {
   };
   const fields = {};
   if (!lead.first_name) fields.first_name = "This field is required.";
+  else if (!NAME_RE.test(lead.first_name)) fields.first_name = "Please use letters only.";
   if (!lead.last_name) fields.last_name = "This field is required.";
+  else if (!NAME_RE.test(lead.last_name)) fields.last_name = "Please use letters only.";
   if (!lead.work_email) fields.work_email = "This field is required.";
   else if (!EMAIL_RE.test(lead.work_email)) fields.work_email = "Please enter a valid email address.";
   if (!lead.law_firm) fields.law_firm = "This field is required.";
-  if (lead.phone && lead.phone.replace(/\D/g, "").length < 7) fields.phone = "Please enter a valid phone number.";
+  if (lead.phone && !PHONE_RE.test(lead.phone)) fields.phone = "Please enter a valid phone number.";
   const services = SERVICE_TYPES.filter((s) => lead.service_type.includes(s)); /* page order, no repeats */
   const hasOther = services.includes(OTHER);
   if (!services.length || services.length !== new Set(lead.service_type).size) {

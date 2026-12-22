@@ -139,6 +139,10 @@
 
   /* ---------- Validation ---------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  /* names: letters (any language), with spaces, full stops, apostrophes and hyphens between */
+  var NAME_RE = /^\p{L}[\p{L}\p{M}\s.'’-]*$/u;
+  /* phone: any length (Indian, US and other numbers); only digits and + ( ) - . and spaces */
+  var PHONE_RE = /^[\d\s()+.-]*\d[\d\s()+.-]*$/;
 
   function messageFor(input) {
     var v = input.value.trim();
@@ -147,7 +151,8 @@
       return "This field is required.";
     }
     if (input.type === "email" && !EMAIL_RE.test(v)) return "Please enter a valid email address.";
-    if (input.type === "tel" && v.replace(/\D/g, "").length < 7) return "Please enter a valid phone number.";
+    if ((input.name === "first_name" || input.name === "last_name") && !NAME_RE.test(v)) return "Please use letters only.";
+    if (input.type === "tel" && !PHONE_RE.test(v)) return "Please enter a valid phone number.";
     return "";
   }
 

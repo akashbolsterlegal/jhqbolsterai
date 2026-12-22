@@ -91,7 +91,7 @@ function formCard() {
                     </div>
                     <div class="field">
                       <label for="phone">${esc(fl.phone.label)}</label>
-                      <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+                      <input id="phone" name="phone" type="tel" autocomplete="tel">
                       <span class="field-error" aria-live="polite"></span>
                     </div>
                   </div>
@@ -201,6 +201,7 @@ function milo() {
     <section class="milo" aria-label="${esc(phrase)}">
       <div class="container">
         <div class="milo-panel">
+          <p class="milo-eyebrow">${esc(page.milo.eyebrow)}</p>
           <p class="milo-phrase" data-milo><span class="sr-only">${esc(phrase)}</span><span class="milo-words" aria-hidden="true">${visual}</span></p>
         </div>
       </div>
