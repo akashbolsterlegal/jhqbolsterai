@@ -15,13 +15,38 @@
   var submitLabel = submitBtn.getAttribute("data-label") || submitBtn.textContent;
   var params = new URLSearchParams(window.location.search);
 
-  /* ---------- Campaign tracking ---------- */
-  ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (key) {
+  /* ---------- Campaign tracking ----------
+     Every signup fills all the tracking columns:
+     - Tagged link (?utm_source=…): the tags as given; any tag left out is "none".
+     - No tags, came from another website: source is that site (e.g. "linkedin.com"),
+       medium is "organic" for search engines and "referral" for other sites.
+     - No tags, no other website (typed, bookmarked, or opened from an app such as
+       WhatsApp or email, which usually hide where the click came from): "direct" / "none".
+     Campaign, content and term are only known from tags, so without tags they are "none". */
+  var UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+  var SEARCH_ENGINES = /(^|\.)(google|bing|yahoo|duckduckgo|ecosia|yandex|baidu)\./;
+  var bare = function (host) { return host.replace(/^www\./, ""); };
+
+  var referrer = document.referrer || "";
+  var referrerHost = "";
+  try {
+    if (referrer) referrerHost = bare(new URL(referrer).hostname);
+  } catch (e) { /* not a web address: treat as no referrer */ }
+  if (referrerHost === bare(window.location.hostname)) referrerHost = ""; /* reloads of this page */
+
+  var tagged = UTM_KEYS.some(function (key) { return params.get(key); });
+  var untagged = {
+    utm_source: referrerHost || "direct",
+    utm_medium: referrerHost ? (SEARCH_ENGINES.test(referrerHost) ? "organic" : "referral") : "none"
+  };
+  UTM_KEYS.forEach(function (key) {
     var input = form.elements[key];
-    if (input && params.get(key)) input.value = params.get(key);
+    if (!input) return;
+    var value = (params.get(key) || "").trim();
+    input.value = value || (tagged ? "none" : untagged[key] || "none");
   });
   form.elements.landing_page.value = window.location.origin + window.location.pathname;
-  form.elements.referrer.value = document.referrer || "";
+  form.elements.referrer.value = referrer || "none";
 
   /* ---------- Service Type description (shown only once the team supplies the text) ---------- */
   var service = form.elements.service_type;

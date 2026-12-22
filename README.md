@@ -68,7 +68,11 @@ Fields: Attorney First Name, Attorney Last Name, Email, Law Firm, Phone Number (
 - Signups are also added to a Google Sheet, once that is set up (next section).
 - On Vercel, files can't be written, so the signups file is off there and the Google Sheet is the only place signups are kept.
 - The visitor sees the thank-you card only after the signup is kept: in the file, the Sheet, or both. If neither works, they see "Something went wrong" and can try again.
-- UTM parameters, the page address and the referrer are saved with each signup.
+- UTM parameters, the page address and the referrer are saved with each signup, and every tracking column is always filled:
+  - Tagged link (`?utm_source=…`): the tags as given; tags left out are `none`.
+  - No tags, from another website: source is that site (for example `linkedin.com`); medium is `organic` for search engines, `referral` for other sites.
+  - No tags and no other website (typed, bookmarked, or opened from WhatsApp or an email app, which usually hide where the click came from): source `direct`, medium `none`.
+  - Campaign, content and term are only known from tags, so they are `none` without them. Referrer is `none` when there is none.
 
 The form does not create an account in the Bolster.AI product. It records the request. To connect it to the real signup, change `storeLead` in `server.js`.
 
