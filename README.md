@@ -63,11 +63,13 @@ Fields: Attorney First Name, Attorney Last Name, Email, Law Firm, Phone Number (
 
 - Fields are checked in the browser and again on the server.
 - A hidden honeypot field catches bots: they see success, nothing is stored.
-- Signups are appended to `data/trial-signups.csv` (created on the first signup, not committed to git).
+- On this PC, signups are appended to `data/trial-signups.csv` (created on the first signup, not committed to git).
 - Signups are also added to a Google Sheet, once that is set up (next section).
+- On Vercel, files can't be written, so the signups file is off there and the Google Sheet is the only place signups are kept.
+- The visitor sees the thank-you card only after the signup is kept: in the file, the Sheet, or both. If neither works, they see "Something went wrong" and can try again.
 - UTM parameters, the page address and the referrer are saved with each signup.
 
-The form does not create an account in the Bolster.AI product. It records the request. To connect it to the real signup, change `saveLead` in `server.js`.
+The form does not create an account in the Bolster.AI product. It records the request. To connect it to the real signup, change `storeLead` in `server.js`.
 
 ## Google Sheets
 
@@ -86,7 +88,8 @@ Each signup can be added as a row in a Google Sheet. The script is in `google-sh
 To check the script is live, open the Web app URL in a browser: it shows `{"ok":true,...}`.
 
 - "Anyone" access is needed so the server can reach the script. The secret is what stops other people adding rows, so keep it private. `.env` is never committed to git.
-- If the Sheet cannot be reached, the visitor still sees the thank-you card, the signup is still in the CSV file, and the error is printed in the server window.
+- On this PC, if the Sheet cannot be reached, the visitor still sees the thank-you card, the signup is still in the CSV file, and the error is printed in the server window.
+- On Vercel, add the same two values under **Project > Settings > Environment Variables** (`GOOGLE_SHEETS_WEBHOOK_URL` and `GOOGLE_SHEETS_SECRET`), then redeploy. Without them, or if the Sheet cannot be reached, the form shows an error, because Vercel has nowhere else to keep the signup.
 - After changing the script, use **Deploy > Manage deployments > Edit > Version: New version** so the same URL runs the new code.
 
 ## Open items

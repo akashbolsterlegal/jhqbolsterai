@@ -1,6 +1,7 @@
 /* Bolster.AI — JHQ member signup page: small server (no dependencies).
    - Serves the landing page (built from src/content.js) and the files in /public
-   - POST /api/trial validates a signup and appends it to data/trial-signups.csv
+   - POST /api/trial validates a signup and keeps it in data/trial-signups.csv and the
+     Google Sheet (on Vercel, where files can't be written: the Google Sheet only)
 
    Run:  node server.js   (PORT env var optional, default 4310)
 */
@@ -138,22 +139,43 @@ function csvCell(value) {
   return '"' + v.replace(/"/g, '""') + '"';
 }
 
-function saveLead(lead) {
+/* Vercel (and similar hosts) can't write files, so there the signups file is off and the
+   Google Sheet is the only place signups are kept. */
+const CSV_ENABLED = !process.env.VERCEL;
+
+function appendCsv(row) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  const row = Object.assign({ submitted_at: new Date().toISOString() }, lead);
   const header = fs.existsSync(CSV_FILE) ? "" : CSV_COLUMNS.join(",") + "\r\n";
   fs.appendFileSync(CSV_FILE, header + CSV_COLUMNS.map((c) => csvCell(row[c] || "")).join(",") + "\r\n", "utf8");
-  return row;
 }
 
-/* Google Sheet (when set up). Runs after the visitor has their answer: if the Sheet
-   fails, the signup is still in the CSV file and the error is logged here. */
-function sendToSheet(row) {
-  if (!sheets.enabled()) return;
-  sheets.sendLead(CSV_COLUMNS, row).then(
-    () => console.log("Google Sheet: row added"),
-    (err) => console.error("Google Sheet: " + err.message + " | signup kept in " + path.relative(__dirname, CSV_FILE))
-  );
+/* Keeps one signup: in the CSV file (where files can be written) and in the Google Sheet
+   (when set up). The visitor's answer waits for both, so it is only "Thank you" when at
+   least one of them really kept the signup. */
+async function storeLead(lead) {
+  const row = Object.assign({ submitted_at: new Date().toISOString() }, lead);
+  let inCsv = false;
+  let inSheet = false;
+  if (CSV_ENABLED) {
+    try {
+      appendCsv(row);
+      inCsv = true;
+    } catch (err) {
+      console.error("Could not save signup to the CSV file: " + err.message);
+    }
+  }
+  if (sheets.enabled()) {
+    try {
+      await sheets.sendLead(CSV_COLUMNS, row);
+      inSheet = true;
+      console.log("Google Sheet: row added");
+    } catch (err) {
+      console.error("Google Sheet: " + err.message + (inCsv ? " | signup kept in " + path.relative(__dirname, CSV_FILE) : ""));
+    }
+  } else if (!CSV_ENABLED) {
+    console.error("Google Sheet: not set up. Add GOOGLE_SHEETS_WEBHOOK_URL and GOOGLE_SHEETS_SECRET in the hosting settings.");
+  }
+  return inCsv || inSheet;
 }
 
 function handleTrial(req, res) {
@@ -183,15 +205,12 @@ function handleTrial(req, res) {
     if (Object.keys(fields).length) {
       return sendJson(res, 422, { ok: false, error: "Please complete the highlighted fields.", fields });
     }
-    let row;
-    try {
-      row = saveLead(lead);
-    } catch (err) {
-      console.error("Could not save signup:", err.message);
-      return sendJson(res, 500, { ok: false, error: "Something went wrong sending your request. Please try again." });
-    }
-    sendJson(res, 200, { ok: true });
-    sendToSheet(row);
+    storeLead(lead).then((stored) => {
+      if (!stored) {
+        return sendJson(res, 500, { ok: false, error: "Something went wrong sending your request. Please try again." });
+      }
+      sendJson(res, 200, { ok: true });
+    });
   });
   req.on("error", () => sendJson(res, 400, { ok: false, error: "Invalid request." }));
 }
@@ -213,4 +232,5 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   console.log("Bolster.AI JHQ signup page: http://localhost:" + PORT);
   console.log("Google Sheet: " + (sheets.enabled() ? "connected" : "not set up (signups go to the CSV file only)"));
+  console.log("Signups file: " + (CSV_ENABLED ? path.relative(__dirname, CSV_FILE) : "off on this host (Google Sheet only)"));
 });
